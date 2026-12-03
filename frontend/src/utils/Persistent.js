@@ -1,4 +1,4 @@
-import * as qs from "query-string"
+import qs from "query-string"
 import isEqual from "is-equal"
 import objectPath from "object-path"
 

@@ -4,7 +4,7 @@ module.exports = {
   module: {
     rules: [
       {
-        test: /\.js$/,
+        test: /\.(js|jsx|ts|tsx)$/,
         exclude: /node_modules/,
         use: {
           loader: "babel-loader"
@@ -30,6 +30,6 @@ module.exports = {
       Api: path.resolve(__dirname, 'frontend/src/api'),
       Utils: path.resolve(__dirname, 'frontend/src/utils')
     },
-    extensions: ['.js', '.jsx', '.scss', '.css']
+    extensions: ['.js', '.jsx', '.ts', '.tsx', '.scss', '.css']
   }
 }
