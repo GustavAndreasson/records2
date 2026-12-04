@@ -1,9 +1,14 @@
 import React, { Fragment } from "react"
 import { useTranslation } from "react-i18next"
 import { useAppStore } from "Store"
+import { Format } from "types/Record"
 import "./Formats.scss"
 
-const Formats = ({ value }) => {
+interface FormatProps {
+    value: Format[];
+}
+
+const Formats = ({ value }: FormatProps) => {
   const { t } = useTranslation()
   const addFilter = useAppStore(state => state.addFilter)
 

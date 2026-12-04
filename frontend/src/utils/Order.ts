@@ -1,3 +1,10 @@
+import type Record from "Types/Record"
+
+type Attribute<K extends string = string> = {
+  key: K;
+  getValue: (rec: Record) => string | number;
+}
+
 const attributes = {
   artists: {
     key: "artists",
@@ -15,7 +22,7 @@ const attributes = {
   },
   year: {
     key: "year",
-    getValue: rec => rec.year,
+    getValue: rec => rec.year || 0,
   },
   formats: {
     key: "formats",
@@ -27,22 +34,29 @@ const attributes = {
   },
   price: {
     key: "price",
-    getValue: rec => (rec.price == null ? 0 : parseFloat(rec.price)),
+    getValue: rec => (parseFloat(rec.price || "0")),
   },
   addedDate: {
     key: "addedDate",
-    getValue: rec => rec.addedDate,
+    getValue: rec => rec.addedDate || "",
   },
   id: {
     key: "id",
     getValue: rec => rec.id,
   },
+} satisfies { [K in string]: Attribute<K>}
+
+export type AttributeKey = keyof typeof attributes
+
+export type Order = {
+  attribute: AttributeKey;
+  reverse: boolean;
 }
 
 export default {
   attributes: attributes,
   run:
-    ({ attribute, reverse }) =>
+    ({ attribute, reverse }: Order): (col: Record[]) => Record[] =>
     col =>
       col.sort(
         (recA, recB) =>
@@ -53,7 +67,7 @@ export default {
             ? -1
             : 0)
       ),
-  validate: orders => {
+  validate: (orders: Order[]): Order[] => {
     if (
       orders.every(
         o => o.attribute && Object.keys(attributes).includes(o.attribute) && o.reverse !== undefined

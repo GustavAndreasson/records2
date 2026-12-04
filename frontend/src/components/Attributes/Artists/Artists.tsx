@@ -1,7 +1,12 @@
 import React, { Fragment } from "react"
 import Artist from "Components/Artist"
+import { ArtistRelation } from "Types/Record"
 
-const Artists = ({ value }) =>
+interface ArtistsProps {
+    value: ArtistRelation[];
+}
+
+const Artists = ({ value }: ArtistsProps) =>
   value &&
   value.map((artist, index) => (
     <Fragment key={artist.artist.id}>

@@ -2,7 +2,11 @@ import React, { Fragment } from "react"
 import { useAppStore } from "Store"
 import "./Genres.scss"
 
-const Genres = ({ value }) => {
+interface GenresProps {
+  value: string[];
+}
+
+const Genres = ({ value }: GenresProps) => {
   const addFilter = useAppStore(state => state.addFilter)
 
   return value

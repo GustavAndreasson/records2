@@ -1,27 +1,43 @@
+import type Record from "Types/Record"
+
+type Compare<K extends string = string> = {
+  name: string;
+  key: K;
+  func: (a: string | number, b: string | number) => boolean;
+}
+
+type Attribute<K extends string = string> = {
+  key: K;
+  type: string;
+  compares: (Compare | undefined)[];
+  getValues: (rec: Record) => (string | number)[];
+}
+
 const compares = {
   sub: {
     name: "\u2248",
     key: "sub",
-    func: (a, b) => a.toLowerCase().indexOf(b.toLowerCase()) >= 0,
+    func: (a, b) => typeof a === "string" && typeof b === "string" && a.toLowerCase().indexOf(b.toLowerCase()) >= 0,
   },
   eq: { name: "=", key: "eq", func: (a, b) => a === b },
   neq: { name: "\u2260", key: "neq", func: (a, b) => a !== b },
-  seq: { name: "=", key: "seq", func: (a, b) => a.toLowerCase() === b.toLowerCase() },
-  sneq: { name: "\u2260", key: "sneq", func: (a, b) => a.toLowerCase() !== b.toLowerCase() },
+  seq: { name: "=", key: "seq", func: (a, b) => typeof a === "string" && typeof b === "string" && a.toLowerCase() === b.toLowerCase() },
+  sneq: { name: "\u2260", key: "sneq", func: (a, b) => typeof a === "string" && typeof b === "string" && a.toLowerCase() !== b.toLowerCase() },
   lt: { name: "<", key: "lt", func: (a, b) => a <= b },
   gt: { name: ">", key: "gt", func: (a, b) => a >= b },
-}
+} satisfies { [K in string]: Compare<K>}
+
 const attributes = {
   name: {
     key: "name",
     type: "text",
-    compares: ["seq", "sub", "sneq"].map(cmp => compares[cmp]),
+    compares: (["seq", "sub", "sneq"] satisfies CompareKey[]).map(cmp => compares[cmp]),
     getValues: rec => [rec.name],
   },
   artist: {
     key: "artist",
     type: "text",
-    compares: ["seq", "sub", "sneq"].map(cmp => compares[cmp]),
+    compares: (["seq", "sub", "sneq"] satisfies CompareKey[]).map(cmp => compares[cmp]),
     getValues: rec =>
       (rec.artists ? rec.artists.map(artist => artist.artist.name) : [])
         .concat(
@@ -48,46 +64,56 @@ const attributes = {
   track: {
     key: "track",
     type: "text",
-    compares: ["seq", "sub"].map(cmp => compares[cmp]),
+    compares: (["seq", "sub"] satisfies CompareKey[]).map(cmp => compares[cmp]),
     getValues: rec => (rec.tracks ? rec.tracks.map(track => track.name) : []),
   },
   formats: {
     key: "formats",
     type: "text",
-    compares: ["seq", "sub", "sneq"].map(cmp => compares[cmp]),
+    compares: (["seq", "sub", "sneq"] satisfies CompareKey[]).map(cmp => compares[cmp]),
     getValues: rec => (rec.formats ? rec.formats.map(f => f.name) : [""]),
   },
   genres: {
     key: "genres",
     type: "text",
-    compares: ["seq", "sub", "sneq"].map(cmp => compares[cmp]),
+    compares: (["seq", "sub", "sneq"] satisfies CompareKey[]).map(cmp => compares[cmp]),
     getValues: rec => rec.genres || [],
   },
   year: {
     key: "year",
     type: "number",
-    compares: ["gt", "lt", "eq", "neq"].map(cmp => compares[cmp]),
-    getValues: rec => [rec.year],
+    compares: (["gt", "lt", "eq", "neq"] satisfies CompareKey[]).map(cmp => compares[cmp]),
+    getValues: rec => [rec.year || 0],
   },
   price: {
     key: "price",
     type: "number",
-    compares: ["gt", "lt", "eq"].map(cmp => compares[cmp]),
-    getValues: rec => [parseFloat(rec.price)],
+    compares: (["gt", "lt", "eq"] satisfies CompareKey[]).map(cmp => compares[cmp]),
+    getValues: rec => [parseFloat(rec.price || "0")],
   },
   addedDate: {
     key: "addedDate",
     type: "date",
-    compares: ["gt", "lt", "eq", "neq"].map(cmp => compares[cmp]),
-    getValues: rec => [rec.addedDate],
+    compares: (["gt", "lt", "eq", "neq"] satisfies CompareKey[]).map(cmp => compares[cmp]),
+    getValues: rec => [rec.addedDate || ""],
   },
+} satisfies { [K in string]: Attribute<K>}
+
+export type CompareKey = keyof typeof compares
+
+export type AttributeKey = keyof typeof attributes
+
+export type Filter = {
+  attribute: AttributeKey;
+  compare: CompareKey;
+  value: string | number;
 }
 
 export default {
   attributes: attributes,
   compares: compares,
   run:
-    ({ attribute, compare, value }) =>
+    ({ attribute, compare, value }: Filter): (rec: Record) => boolean =>
     rec =>
       compare === "sneq" || compare === "neq"
         ? attributes[attribute]
@@ -96,7 +122,7 @@ export default {
         : attributes[attribute]
             .getValues(rec)
             .some(recVal => compares[compare].func(recVal, value)),
-  validate: filters => {
+  validate: (filters: Filter[]) => {
     if (
       filters.every(
         f =>

@@ -2,7 +2,11 @@ import React from "react"
 import { useAppStore } from "Store"
 import "./Year.scss"
 
-const Year = ({ value }) => {
+interface YearProps {
+    value: number;
+}
+
+const Year = ({ value }: YearProps) => {
   const addFilter = useAppStore(state => state.addFilter)
 
   return value ? (

@@ -1,7 +1,9 @@
 import { create } from "zustand"
-import Filter from "Utils/Filter"
-import Order from "Utils/Order"
+import Filter, { Filter as FilterType } from "Utils/Filter"
+import Order, { Order as OrderType } from "Utils/Order"
 import Persistent from "Utils/Persistent"
+import Record, { Listen } from "Types/Record"
+import Progress from "Types/Progress"
 
 Persistent.init([
   { path: "filters", lsKey: "filters", qKey: "f", validate: Filter.validate, default: [] },
@@ -19,7 +21,26 @@ Persistent.init([
   { path: "gridColumns", lsKey: "grid_columns", default: ["artists", "name"] },
 ])
 
-const defaultState = {
+type DefaultState = {
+  discogsUsername: string;
+  currency: string;
+  activeArtist: number | null;
+  activeRecord: number | null;
+  activeListen: Listen | null;
+  viewArtistCollection: boolean;
+  searchQuery: string;
+  filters: FilterType[];
+  orders: OrderType[];
+  gridView: boolean;
+  gridColumns: string[];
+  popups: string;
+  recordsLoading: number[];
+  collectionLoading: boolean;
+  progress: Progress;
+  status: string;
+}
+
+const defaultState: DefaultState = {
   // Selections & User
   discogsUsername: "",
   currency: "SEK",
@@ -43,13 +64,42 @@ const defaultState = {
   status: "",
 }
 
-const initialPersistedState = Persistent.getInitialState(defaultState)
+type State = DefaultState & {
+  setDiscogsUsername: (discogsUsername: string) => void;
+  setCurrency: (currency: string) => void;
+  setActiveArtist: (activeArtist: number) => void;
+  showArtist: (activeArtist: number) => void;
+  hideArtist: () => void;
+  setActiveRecord: (activeRecord: number) => void;
+  showRecord: (activeRecord: Record) => void;
+  hideRecord: () => void;
+  setActiveListen: (activeListen: Listen) => void;
+  showListen: (activeListen: Listen) => void;
+  setViewArtistCollection: (viewArtistCollection: boolean) => void;
+  toggleViewArtistCollection: () => void;
+  setSearchQuery: (searchQuery: string) => void;
+  setFilters: (filters: FilterType[]) => void;
+  addFilter: (filter: FilterType) => void;
+  setOrders: (orders: OrderType[]) => void;
+  setGridView: (gridView: boolean) => void;
+  setGridColumns: (gridColumns: string[]) => void;
+  showPopup: (popups: string) => void;
+  hidePopup: (popup: string) => void;
+  addRecordLoading: (recordLoading: number) => void;
+  removeRecordLoading: (recordLoading: number) => void;
+  setCollectionLoading: (collectionLoading: boolean) => void;
+  setProgress: (progress: Progress) => void;
+  updateProgress: (progress: Progress) => void;
+  setStatus: (status: string) => void;
+}
+
+const initialPersistedState: DefaultState = Persistent.getInitialState(defaultState) as DefaultState
 
 if (typeof window !== "undefined" && window.history && window.location) {
   window.history.replaceState({}, document.title, window.location.protocol + "//" + window.location.host + window.location.pathname)
 }
 
-export const useAppStore = create((set, get) => ({
+export const useAppStore = create<State>((set, get) => ({
   ...initialPersistedState,
 
   // Actions
@@ -59,7 +109,7 @@ export const useAppStore = create((set, get) => ({
   showArtist: (activeArtist) => set({ activeArtist, activeRecord: null, viewArtistCollection: false }),
   hideArtist: () => set({ activeArtist: null, viewArtistCollection: false }),
   setActiveRecord: (activeRecord) => set({ activeRecord }),
-  showRecord: (record) => set({ activeRecord: record?.id ?? record, popups: "recordInfo" }),
+  showRecord: (record) => set({ activeRecord: record?.id, popups: "recordInfo" }),
   hideRecord: () => set({ activeRecord: null }),
   setActiveListen: (activeListen) => set({ activeListen }),
   showListen: (activeListen) => set({ activeListen, popups: "recordInfo.listen" }),
