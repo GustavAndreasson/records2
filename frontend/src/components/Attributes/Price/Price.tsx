@@ -3,7 +3,7 @@ import { useAppStore } from "Store"
 import { useRateQuery } from "Queries"
 
 interface PriceProps {
-  value: number;
+  value: number
 }
 
 const Price = ({ value }: PriceProps) => {

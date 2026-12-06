@@ -3,7 +3,7 @@ import { useAppStore } from "Store"
 import "./Genres.scss"
 
 interface GenresProps {
-  value: string[];
+  value: string[]
 }
 
 const Genres = ({ value }: GenresProps) => {

@@ -1,11 +1,11 @@
 import React, { Fragment } from "react"
 import { useTranslation } from "react-i18next"
 import { useAppStore } from "Store"
-import { Format } from "types/Record"
+import { Format } from "Types/Record"
 import "./Formats.scss"
 
 interface FormatProps {
-    value: Format[];
+    value: Format[]
 }
 
 const Formats = ({ value }: FormatProps) => {
@@ -26,7 +26,7 @@ const Formats = ({ value }: FormatProps) => {
               }}
               key={index}
             >
-              {(format.qty > 1 ? format.qty + "x" : "") + t("format." + format.name, format.name)}
+              {(format.qty && format.qty > 1 ? format.qty + "x" : "") + t("format." + format.name, format.name)}
             </span>
           </Fragment>
         ))

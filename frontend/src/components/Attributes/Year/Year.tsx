@@ -3,7 +3,7 @@ import { useAppStore } from "Store"
 import "./Year.scss"
 
 interface YearProps {
-    value: number;
+    value: number
 }
 
 const Year = ({ value }: YearProps) => {

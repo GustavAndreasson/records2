@@ -1,8 +1,8 @@
 import type Record from "Types/Record"
 
 type Attribute<K extends string = string> = {
-  key: K;
-  getValue: (rec: Record) => string | number;
+  key: K
+  getValue: (rec: Record) => string | number
 }
 
 const attributes = {
@@ -49,8 +49,8 @@ const attributes = {
 export type AttributeKey = keyof typeof attributes
 
 export type Order = {
-  attribute: AttributeKey;
-  reverse: boolean;
+  attribute: AttributeKey
+  reverse: boolean
 }
 
 export default {

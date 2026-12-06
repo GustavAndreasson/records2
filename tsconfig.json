@@ -45,14 +45,14 @@
     "checkJs": true,
 
     "paths": {
-      "Components/*": ["frontend/src/components/*"],
+      "Components": ["frontend/src/components"],
       "Selectors": ["frontend/src/selectors"],
-      "Store/*": ["frontend/src/store/*"],
-      "Queries/*": ["frontend/src/queries/*"],
+      "Store": ["frontend/src/store"],
+      "Queries": ["frontend/src/queries"],
       "Api": ["frontend/src/api"],
       "Utils/*": ["frontend/src/utils/*"],
       "Types/*": ["frontend/src/types/*"]
     },
-    "allowSyntheticDefaultImports": true
+    "allowSyntheticDefaultImports": true,
   }
 }

@@ -1,16 +1,16 @@
 import type Record from "Types/Record"
 
 type Compare<K extends string = string> = {
-  name: string;
-  key: K;
-  func: (a: string | number, b: string | number) => boolean;
+  name: string
+  key: K
+  func: (a: string | number, b: string | number) => boolean
 }
 
 type Attribute<K extends string = string> = {
-  key: K;
-  type: string;
-  compares: (Compare | undefined)[];
-  getValues: (rec: Record) => (string | number)[];
+  key: K
+  type: string
+  compares: (Compare | undefined)[]
+  getValues: (rec: Record) => (string | number)[]
 }
 
 const compares = {
@@ -104,9 +104,9 @@ export type CompareKey = keyof typeof compares
 export type AttributeKey = keyof typeof attributes
 
 export type Filter = {
-  attribute: AttributeKey;
-  compare: CompareKey;
-  value: string | number;
+  attribute: AttributeKey
+  compare: CompareKey
+  value: string | number
 }
 
 export default {

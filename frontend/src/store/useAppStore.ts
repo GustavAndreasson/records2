@@ -22,22 +22,22 @@ Persistent.init([
 ])
 
 type DefaultState = {
-  discogsUsername: string;
-  currency: string;
-  activeArtist: number | null;
-  activeRecord: number | null;
-  activeListen: Listen | null;
-  viewArtistCollection: boolean;
-  searchQuery: string;
-  filters: FilterType[];
-  orders: OrderType[];
-  gridView: boolean;
-  gridColumns: string[];
-  popups: string;
-  recordsLoading: number[];
-  collectionLoading: boolean;
-  progress: Progress;
-  status: string;
+  discogsUsername: string
+  currency: string
+  activeArtist: number | null
+  activeRecord: number | null
+  activeListen: Listen | null
+  viewArtistCollection: boolean
+  searchQuery: string
+  filters: FilterType[]
+  orders: OrderType[]
+  gridView: boolean
+  gridColumns: string[]
+  popups: string
+  recordsLoading: number[]
+  collectionLoading: boolean
+  progress: Progress
+  status: string
 }
 
 const defaultState: DefaultState = {
@@ -64,33 +64,33 @@ const defaultState: DefaultState = {
   status: "",
 }
 
-type State = DefaultState & {
-  setDiscogsUsername: (discogsUsername: string) => void;
-  setCurrency: (currency: string) => void;
-  setActiveArtist: (activeArtist: number) => void;
-  showArtist: (activeArtist: number) => void;
-  hideArtist: () => void;
-  setActiveRecord: (activeRecord: number) => void;
-  showRecord: (activeRecord: Record) => void;
-  hideRecord: () => void;
-  setActiveListen: (activeListen: Listen) => void;
-  showListen: (activeListen: Listen) => void;
-  setViewArtistCollection: (viewArtistCollection: boolean) => void;
-  toggleViewArtistCollection: () => void;
-  setSearchQuery: (searchQuery: string) => void;
-  setFilters: (filters: FilterType[]) => void;
-  addFilter: (filter: FilterType) => void;
-  setOrders: (orders: OrderType[]) => void;
-  setGridView: (gridView: boolean) => void;
-  setGridColumns: (gridColumns: string[]) => void;
-  showPopup: (popups: string) => void;
-  hidePopup: (popup: string) => void;
-  addRecordLoading: (recordLoading: number) => void;
-  removeRecordLoading: (recordLoading: number) => void;
-  setCollectionLoading: (collectionLoading: boolean) => void;
-  setProgress: (progress: Progress) => void;
-  updateProgress: (progress: Progress) => void;
-  setStatus: (status: string) => void;
+export type State = DefaultState & {
+  setDiscogsUsername: (discogsUsername: string) => void
+  setCurrency: (currency: string) => void
+  setActiveArtist: (activeArtist: number) => void
+  showArtist: (activeArtist: number) => void
+  hideArtist: () => void
+  setActiveRecord: (activeRecord: number) => void
+  showRecord: (activeRecord: Record) => void
+  hideRecord: () => void
+  setActiveListen: (activeListen: Listen) => void
+  showListen: (activeListen: Listen) => void
+  setViewArtistCollection: (viewArtistCollection: boolean) => void
+  toggleViewArtistCollection: () => void
+  setSearchQuery: (searchQuery: string) => void
+  setFilters: (filters: FilterType[]) => void
+  addFilter: (filter: FilterType) => void
+  setOrders: (orders: OrderType[]) => void
+  setGridView: (gridView: boolean) => void
+  setGridColumns: (gridColumns: string[]) => void
+  showPopup: (popups: string) => void
+  hidePopup: (popup: string) => void
+  addRecordLoading: (recordLoading: number) => void
+  removeRecordLoading: (recordLoading: number) => void
+  setCollectionLoading: (collectionLoading: boolean) => void
+  setProgress: (progress: Progress) => void
+  updateProgress: (progress: Progress) => void
+  setStatus: (status: string) => void
 }
 
 const initialPersistedState: DefaultState = Persistent.getInitialState(defaultState) as DefaultState
