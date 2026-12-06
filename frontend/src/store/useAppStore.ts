@@ -3,6 +3,7 @@ import Filter, { Filter as FilterType } from "Utils/Filter"
 import Order, { Order as OrderType } from "Utils/Order"
 import Persistent from "Utils/Persistent"
 import Record, { Listen } from "Types/Record"
+import Artist from "Types/Artist"
 import Progress from "Types/Progress"
 
 Persistent.init([
@@ -24,7 +25,7 @@ Persistent.init([
 type DefaultState = {
   discogsUsername: string
   currency: string
-  activeArtist: number | null
+  activeArtist: Artist | null
   activeRecord: number | null
   activeListen: Listen | null
   viewArtistCollection: boolean
@@ -67,8 +68,8 @@ const defaultState: DefaultState = {
 export type State = DefaultState & {
   setDiscogsUsername: (discogsUsername: string) => void
   setCurrency: (currency: string) => void
-  setActiveArtist: (activeArtist: number) => void
-  showArtist: (activeArtist: number) => void
+  setActiveArtist: (activeArtist: Artist) => void
+  showArtist: (activeArtist: Artist) => void
   hideArtist: () => void
   setActiveRecord: (activeRecord: number) => void
   showRecord: (activeRecord: Record) => void

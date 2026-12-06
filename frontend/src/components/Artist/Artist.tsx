@@ -1,9 +1,16 @@
 import React from "react"
 import { useAppStore } from "Store"
 import { fixArtistName } from "Utils/Helpers"
+import ArtistType from "Types/Artist"
 import "./Artist.scss"
 
-const Artist = ({ artist, anv = "", active = true }) => {
+interface ArtistProps {
+  artist: ArtistType
+  anv?: string
+  active?: boolean
+}
+
+const Artist = ({ artist, anv = "", active = true }: ArtistProps) => {
   const showArtist = useAppStore(state => state.showArtist)
 
   return (
@@ -11,10 +18,10 @@ const Artist = ({ artist, anv = "", active = true }) => {
       className={"artist" + (!active ? " inactive" : "")}
       onClick={e => {
         e.stopPropagation()
-          showArtist(artist)
+        showArtist(artist)
       }}
     >
-      {anv || fixArtistName(artist?.name)}
+      {anv || fixArtistName(artist.name)}
     </span>
   )
 }
