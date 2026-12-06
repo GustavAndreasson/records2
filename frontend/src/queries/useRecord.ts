@@ -1,7 +1,9 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import api from "Api"
+import Record from "Types/Record"
+import Collection from "Types/Collection"
 
-export const fetchRecord = async (recordId) => {
+export const fetchRecord = async (recordId: number): Promise<Record | null> => {
   if (!recordId) return null
   const response = await api.getRecord(recordId)
   if (!response.ok) {
@@ -10,7 +12,7 @@ export const fetchRecord = async (recordId) => {
   return response.json()
 }
 
-export const useRecordQuery = (recordId, options = {}) => {
+export const useRecordQuery = (recordId: number, options = {}) => {
   return useQuery({
     queryKey: ["record", recordId],
     queryFn: () => fetchRecord(recordId),
@@ -19,22 +21,22 @@ export const useRecordQuery = (recordId, options = {}) => {
   })
 }
 
-export const useRecordMutation = (recordId) => {
+export const useRecordMutation = (recordId: number) => {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async (id = recordId) => {
-      const response = await api.updateRecord(id)
+    mutationFn: async (): Promise<Record> => {
+      const response = await api.updateRecord(recordId)
       if (!response.ok) {
         throw new Error(response.statusText)
       }
       return response.json()
     },
-    onSuccess: (updatedRecord, id) => {
-      const targetId = id || recordId
+    onSuccess: (updatedRecord) => {
+      const targetId = recordId
       queryClient.setQueryData(["record", targetId], updatedRecord)
 
       // Update in collection queries if present
-      queryClient.setQueriesData({ queryKey: ["collection"] }, (oldCollection) => {
+      queryClient.setQueriesData({ queryKey: ["collection"] }, (oldCollection: Collection | undefined) => {
         if (!oldCollection || !oldCollection[targetId]) return oldCollection
         return {
           ...oldCollection,
@@ -46,7 +48,7 @@ export const useRecordMutation = (recordId) => {
       })
 
       // Update in artist collection queries if present
-      queryClient.setQueriesData({ queryKey: ["artistCollection"] }, (oldArtistCollection) => {
+      queryClient.setQueriesData({ queryKey: ["artistCollection"] }, (oldArtistCollection: Collection | undefined) => {
         if (!oldArtistCollection || !oldArtistCollection[targetId]) return oldArtistCollection
         return {
           ...oldArtistCollection,

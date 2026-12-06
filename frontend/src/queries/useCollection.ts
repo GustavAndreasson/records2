@@ -1,12 +1,17 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
+import {useQuery, useMutation, useQueryClient, QueryClient} from "@tanstack/react-query"
 import api from "Api"
 import { useAppStore } from "Store"
+import Collection, { PaginatedCollection } from "Types/Collection"
 
-export const fetchCollection = async (username, queryClient, onProgress) => {
+export const fetchCollection = async (
+  username: string,
+  queryClient: QueryClient,
+  onProgress: (percentage: number) => void): Promise<Collection | null> =>
+{
   if (!username) return null
-  let page = 1
-  let json = {}
-  let collection = {}
+  let page: number | null = 1
+  let json: PaginatedCollection
+  let collection: Collection = {}
   if (onProgress) onProgress(0)
 
   do {
@@ -30,7 +35,7 @@ export const fetchCollection = async (username, queryClient, onProgress) => {
   return collection
 }
 
-export const useCollectionQuery = (username, options = {}) => {
+export const useCollectionQuery = (username: string, options = {}) => {
   const queryClient = useQueryClient()
   const updateProgress = useAppStore(state => state.updateProgress)
   return useQuery({
@@ -43,19 +48,19 @@ export const useCollectionQuery = (username, options = {}) => {
   })
 }
 
-export const useUpdateCollectionMutation = (username) => {
+export const useUpdateCollectionMutation = (username: string) => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationKey: ["collection", username],
-    mutationFn: async (user = username) => {
-      const response = await api.updateCollection(user)
+    mutationFn: async () => {
+      const response = await api.updateCollection(username)
       if (!response.ok) {
         throw new Error(response.statusText)
       }
       return response.json()
     },
-    onSuccess: (_, user) => {
-      queryClient.invalidateQueries({ queryKey: ["collection", user || username]})
+    onSuccess: (_) => {
+      queryClient.invalidateQueries({ queryKey: ["collection", username]})
     },
   })
 }

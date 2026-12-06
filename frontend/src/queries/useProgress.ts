@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query"
 import api from "Api"
+import Progress from "Types/Progress"
 
-export const fetchProgress = async () => {
+export const fetchProgress = async (): Promise<Progress> => {
   const response = await api.getProgress()
   if (!response.ok) {
     throw new Error(response.statusText)

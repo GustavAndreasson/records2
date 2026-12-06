@@ -1,8 +1,10 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
+import {useQuery, useMutation, useQueryClient, QueryClient} from "@tanstack/react-query"
 import api from "Api"
 import { useAppStore } from "Store"
+import Artist from "Types/Artist"
+import Collection, { PaginatedCollection } from "Types/Collection"
 
-export const fetchArtist = async (artistId) => {
+export const fetchArtist = async (artistId: number): Promise<Artist | null> => {
   if (!artistId) return null
   const response = await api.getArtist(artistId)
   if (!response.ok) {
@@ -11,11 +13,16 @@ export const fetchArtist = async (artistId) => {
   return response.json()
 }
 
-export const fetchArtistReleases = async (artistId, queryClient, onProgress) => {
+export const fetchArtistReleases = async (
+  artistId: number,
+  queryClient: QueryClient,
+  onProgress: (progress: number) => void)
+  : Promise<Collection | null> =>
+{
   if (!artistId) return null
-  let page = 1
-  let json = {}
-  let collection = {}
+  let page:number | null = 1
+  let json:PaginatedCollection
+  let collection: Collection = {}
   if (onProgress) onProgress(0)
 
   do {
@@ -39,7 +46,7 @@ export const fetchArtistReleases = async (artistId, queryClient, onProgress) => 
   return collection
 }
 
-export const useArtistQuery = (artistId, options = {}) => {
+export const useArtistQuery = (artistId: number, options = {}) => {
   return useQuery({
     queryKey: ["artist", artistId],
     queryFn: () => fetchArtist(artistId),
@@ -48,7 +55,7 @@ export const useArtistQuery = (artistId, options = {}) => {
   })
 }
 
-export const useArtistCollectionQuery = (artistId, options = {}) => {
+export const useArtistCollectionQuery = (artistId: number, options = {}) => {
   const queryClient = useQueryClient()
   const updateProgress = useAppStore(state => state.updateProgress)
   return useQuery({
@@ -61,36 +68,36 @@ export const useArtistCollectionQuery = (artistId, options = {}) => {
   })
 }
 
-export const useUpdateArtistMutation = (artistId) => {
+export const useUpdateArtistMutation = (artistId: number) => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationKey: ["artist", artistId],
-    mutationFn: async (id = artistId) => {
-      const response = await api.updateArtist(id)
+    mutationFn: async () => {
+      const response = await api.updateArtist(artistId)
       if (!response.ok) {
         throw new Error(response.statusText)
       }
       return response.json()
     },
-    onSuccess: (data, id) => {
-      queryClient.setQueryData(["artist", id || artistId], data)
+    onSuccess: (data: Artist) => {
+      queryClient.setQueryData(["artist", artistId], data)
     },
   })
 }
 
-export const useUpdateArtistCollectionMutation = (artistId) => {
+export const useUpdateArtistCollectionMutation = (artistId: number) => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationKey: ["artistCollection", artistId],
-    mutationFn: async (id = artistId) => {
-      const response = await api.updateArtistReleases(id)
+    mutationFn: async () => {
+      const response = await api.updateArtistReleases(artistId)
       if (!response.ok) {
         throw new Error(response.statusText)
       }
       return response.json()
     },
-    onSuccess: (_, id) => {
-      queryClient.invalidateQueries({ queryKey: ["artistCollection", id || artistId]})
+    onSuccess: (_) => {
+      queryClient.invalidateQueries({ queryKey: ["artistCollection", artistId]})
     },
   })
 }
