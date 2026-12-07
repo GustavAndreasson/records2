@@ -1,6 +1,7 @@
 import React from "react"
 import { useTranslation } from "react-i18next"
 import { useAppStore } from "Store"
+import { AttributeKey } from "Utils/Order"
 import "./GridHeader.scss"
 
 const GridHeader = () => {
@@ -10,9 +11,9 @@ const GridHeader = () => {
   const orders = useAppStore(state => state.orders)
   const setOrders = useAppStore(state => state.setOrders)
 
-  const switchOrder = order => {
-    if (orders.some(o => o.attribute === order)) {
-      const existing = orders.find(o => o.attribute === order)
+  const switchOrder = (order: AttributeKey) => {
+    const existing = orders.find(o => o.attribute === order)
+    if (existing) {
       if (existing.reverse) {
         setOrders(orders.filter(o => o.attribute !== order))
       } else {
@@ -31,20 +32,17 @@ const GridHeader = () => {
     <div className="grid-header">
       <div className="column-title"></div>
       {gridColumns &&
-        gridColumns.map(column => (
-          <div className="column-title" key={column} onClick={() => switchOrder(column)}>
-            {t("process.attributes." + column)}
-            {column === "price" && " (" + currency + ")"}
-            {orders.some(o => o.attribute === column) && (
-              <i
-                className={
-                  "direction fas " +
-                  (orders.find(o => o.attribute === column).reverse ? "fa-sort-up" : "fa-sort-down")
-                }
-              ></i>
-            )}
-          </div>
-        ))}
+        gridColumns.map(column => {
+          const order = orders.find(o => o.attribute === column)
+          return (
+            <div className="column-title" key={column} onClick={() => switchOrder(column)}>
+              {t("process.attributes." + column)}
+              {column === "price" && " (" + currency + ")"}
+              {order && (
+                <i className={"direction fas " + (order.reverse ? "fa-sort-up" : "fa-sort-down")}></i>
+              )}
+            </div>
+        )})}
     </div>
   )
 }

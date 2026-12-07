@@ -48,6 +48,7 @@
       "Components/*": ["frontend/src/components/*"],
       "Selectors": ["frontend/src/selectors"],
       "Store": ["frontend/src/store"],
+      "Store/*": ["frontend/src/store/*"],
       "Queries": ["frontend/src/queries"],
       "Api": ["frontend/src/api"],
       "Utils/*": ["frontend/src/utils/*"],

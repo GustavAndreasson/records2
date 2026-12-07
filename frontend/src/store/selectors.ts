@@ -1,6 +1,20 @@
-import FilterUtil from "Utils/Filter"
-import OrderUtil from "Utils/Order"
+import FilterUtil, { Filter } from "Utils/Filter"
+import OrderUtil, { Order} from "Utils/Order"
 import Persistent from "Utils/Persistent"
+import type Collection from "Types/Collection"
+import type Record from "Types/Record"
+import type Artist from "Types/Artist"
+
+interface filterAndOrderCollection {
+  collection: Collection | null
+  artistCollection: Collection | null
+  viewArtistCollection: boolean
+  rate: number
+  orders: Order[]
+  filters: Filter[]
+  activeArtist: Artist | null
+  searchQuery: string
+}
 
 export const filterAndOrderCollection = ({
   collection,
@@ -11,13 +25,13 @@ export const filterAndOrderCollection = ({
   filters = [],
   activeArtist = null,
   searchQuery = "",
-}) => {
+}: filterAndOrderCollection): Record[] | null => {
   const currentCollection = viewArtistCollection ? artistCollection : collection
   if (!currentCollection) {
     return null
   }
   const records = Object.values(currentCollection)
-  const filterRecord = (rec) =>
+  const filterRecord = (rec: Record) =>
     (!activeArtist ||
       viewArtistCollection ||
       (rec.artists && rec.artists.map((artist) => artist.artist.id).includes(activeArtist.id)) ||
@@ -63,22 +77,22 @@ export const filterAndOrderCollection = ({
       ))
 
   return (orders || [])
-    .concat({ attribute: "id", reverse: false })
+    .concat({ attribute: "id", reverse: false } as Order)
     .reduceRight(
-      (col, order) => OrderUtil.run(order)(col),
+      (col: Record[], order) => OrderUtil.run(order)(col),
       records
     )
-    .reduce((col, rec) => (filterRecord(rec) ? col.concat(rec) : col), [])
+    .reduce((col: Record[], rec) => (filterRecord(rec) ? col.concat(rec) : col), [])
 }
 
-export const getCollectionStats = (orderedFilteredCollection, rate) => {
+export const getCollectionStats = (orderedFilteredCollection: Record[] | null, rate: number) => {
   if (!orderedFilteredCollection || !rate) {
     return null
   }
   const priceSum =
     rate *
     orderedFilteredCollection.reduce(
-      (sum, rec) => sum + (rec.price ? parseFloat(rec.price) : 0),
+      (sum, rec) => sum + (rec.price || 0),
       0
     )
   const pricedRecords = orderedFilteredCollection.filter((rec) => rec.price)
@@ -89,13 +103,21 @@ export const getCollectionStats = (orderedFilteredCollection, rate) => {
   }
 }
 
+interface getDirectLinkProps {
+  discogsUsername: string
+  orders: Order[]
+  filters: Filter[]
+  activeArtist: Artist | null
+  viewArtistCollection: boolean
+}
+
 export const getDirectLink = ({
   discogsUsername,
   orders,
   filters,
   activeArtist,
   viewArtistCollection,
-}) => {
+}: getDirectLinkProps) => {
   return Persistent.query({
     discogsUsername,
     orders,
@@ -105,8 +127,12 @@ export const getDirectLink = ({
   })
 }
 
-export const getActiveRecord = (collection, artistCollection, viewArtistCollection, activeRecordId) => {
+export const getActiveRecord = (
+  collection: Record[],
+  artistCollection: Record[],
+  viewArtistCollection: boolean,
+  activeRecordId: number | null): Record | null => {
   if (!activeRecordId) return null
   const col = viewArtistCollection ? artistCollection : collection
-  return col && activeRecordId in col ? col[activeRecordId] : null
+  return col && activeRecordId in col ? (col[activeRecordId] || null) : null
 }

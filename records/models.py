@@ -116,7 +116,7 @@ class Record(models.Model):
             "release_year": self.release_year,
             "release_country": self.release_country,
             "thumbnail": self.thumbnail_file.url if self.thumbnail_file else self.thumbnail,  # type: ignore
-            "price": str(self.price) if self.price else None,
+            "price": float(self.price) if self.price else None,
             "genres": [genre.name for genre in self.genres.all()],
             "updated": str(self.updated) if self.updated else None,
         }

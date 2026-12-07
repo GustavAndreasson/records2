@@ -35,7 +35,7 @@ type Record = {
   listens: Listen[]
   master: number | null
   name: string
-  price: string | null
+  price: number | null
   release_country: string | null
   release_year: number | null
   thumbnail: string | null

@@ -2,14 +2,14 @@ import { useQuery } from "@tanstack/react-query"
 import api from "Api"
 import Rate from "Types/Rate"
 
-export const fetchRate = async (currency: string): Promise<Rate> => {
-  if (!currency) return { currency: "", rate: 0 }
+export const fetchRate = async (currency: string): Promise<number> => {
+  if (!currency) return 1
   const response = await api.getRate(currency)
   if (!response.ok) {
     throw new Error(response.statusText)
   }
   const json = await response.json()
-  return json.rate || 0
+  return json.rate || 1
 }
 
 export const useRateQuery = (currency: string, options = {}) => {

@@ -5,6 +5,7 @@ import { useCollectionQuery, useArtistCollectionQuery, useRateQuery } from "Quer
 import { filterAndOrderCollection } from "Store/selectors"
 import Record from "./Record"
 import GridHeader from "./GridHeader"
+import type RecordType from "Types/Record"
 import "./Collection.scss"
 
 const Collection = () => {
@@ -23,10 +24,10 @@ const Collection = () => {
   )
   const { data: rate = 1 } = useRateQuery(currency)
 
-  const orderedFilteredCollection = useMemo(() => {
+  const orderedFilteredCollection: RecordType[] | null = useMemo(() => {
     return filterAndOrderCollection({
-      collection,
-      artistCollection,
+      collection: collection || null,
+      artistCollection: artistCollection || null,
       viewArtistCollection,
       rate,
       orders,

@@ -3,20 +3,30 @@ import LazyLoad from "react-lazyload"
 import { useAppStore } from "Store"
 import { Artists, Formats, Genres, Price, Year } from "Components/Attributes"
 import { fixArtistName } from "Utils/Helpers"
+import type RecordType from "Types/Record"
+import type { AttributeKey } from "Utils/Order"
 import "./Record.scss"
 
-const Record = ({ rec }) => {
+interface RecordProps {
+  rec: RecordType
+}
+
+const renderColumn = {
+  artists: (rec: RecordType) => <Artists value={rec.artists} />,
+  formats: (rec: RecordType) => <Formats value={rec.formats} />,
+  genres: (rec: RecordType) => <Genres value={rec.genres} />,
+  price: (rec: RecordType) => rec.price == null ? null : <Price value={Number(rec.price)} />,
+  year: (rec: RecordType) => rec.year == null ? null : <Year value={rec.year} />,
+  name: (rec: RecordType) => rec.name,
+  id: (rec: RecordType) => rec.id,
+  addedDate: (rec: RecordType) => rec.addedDate,
+} satisfies Record<AttributeKey, (rec: RecordType) => React.ReactNode>
+
+const Record = ({ rec }: RecordProps) => {
   const gridView = useAppStore(state => state.gridView)
   const gridColumns = useAppStore(state => state.gridColumns)
   const showRecord = useAppStore(state => state.showRecord)
 
-  const attributes = {
-    artists: Artists,
-    formats: Formats,
-    genres: Genres,
-    price: Price,
-    year: Year,
-  }
   const artists = rec.artists
     ? rec.artists
         .map(
@@ -36,28 +46,25 @@ const Record = ({ rec }) => {
         <LazyLoad offset={300} once>
           <img
             className="cover"
-            src={rec.thumbnail}
+            src={rec.thumbnail || ""}
             alt={artists + " - " + rec.name}
             title={artists + " - " + rec.name}
           />
         </LazyLoad>
       </div>
       {gridColumns &&
-        gridColumns.map(column => {
-          const Attribute = attributes[column]
-          return (
-            <div className={`record-${column}`} key={column}>
-              {Attribute ? <Attribute value={rec[column]} /> : column in rec && rec[column]}
-            </div>
-          )
-        })}
+        gridColumns.map(column => (
+          <div className={`record-${column}`} key={column}>
+            {renderColumn[column](rec)}
+          </div>
+        ))}
     </div>
   ) : (
     <div className={`record ${format_classes}`} onClick={() => showRecord(rec)}>
       <LazyLoad offset={300} once>
         <img
           className="cover"
-          src={rec.thumbnail}
+          src={rec.thumbnail || ""}
           alt={artists + " - " + rec.name}
           title={artists + " - " + rec.name}
         />

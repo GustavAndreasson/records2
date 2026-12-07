@@ -1,6 +1,6 @@
 import { create } from "zustand"
 import Filter, { Filter as FilterType } from "Utils/Filter"
-import Order, { Order as OrderType } from "Utils/Order"
+import Order, { Order as OrderType, AttributeKey } from "Utils/Order"
 import Persistent from "Utils/Persistent"
 import Record, { Listen } from "Types/Record"
 import Artist from "Types/Artist"
@@ -33,7 +33,7 @@ type DefaultState = {
   filters: FilterType[]
   orders: OrderType[]
   gridView: boolean
-  gridColumns: string[]
+  gridColumns: AttributeKey[]
   popups: string
   recordsLoading: number[]
   collectionLoading: boolean
@@ -83,7 +83,7 @@ export type State = DefaultState & {
   addFilter: (filter: FilterType) => void
   setOrders: (orders: OrderType[]) => void
   setGridView: (gridView: boolean) => void
-  setGridColumns: (gridColumns: string[]) => void
+  setGridColumns: (gridColumns: AttributeKey[]) => void
   showPopup: (popups: string) => void
   hidePopup: (popup: string) => void
   addRecordLoading: (recordLoading: number) => void
@@ -100,7 +100,7 @@ if (typeof window !== "undefined" && window.history && window.location) {
   window.history.replaceState({}, document.title, window.location.protocol + "//" + window.location.host + window.location.pathname)
 }
 
-export const useAppStore = create<State>((set, get) => ({
+export const useAppStore = create<State>((set) => ({
   ...initialPersistedState,
 
   // Actions
