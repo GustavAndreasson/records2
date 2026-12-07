@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next"
 import AutoSuggest from "react-autosuggest"
 import { useAppStore } from "Store"
 import api from "Api"
+import Artist from "Types/Artist"
 import "./ArtistInput.scss"
 
 const ArtistInput = () => {
@@ -10,30 +11,38 @@ const ArtistInput = () => {
   const showArtist = useAppStore(state => state.showArtist)
   const setViewArtistCollection = useAppStore(state => state.setViewArtistCollection)
 
-  const [artistList, setArtistList] = useState([])
-  const [artist, setArtist] = useState(null)
+  const [artistList, setArtistList] = useState<Artist[]>([])
+  const [artist, setArtist] = useState<Artist | null>(null)
   const [artistName, setArtistName] = useState("")
   const [artistQuery, setArtistQuery] = useState("")
 
   useEffect(() => {
+    let active = true
     const getList = async () => {
       try {
         const response = await api.getArtistAutocomplete(artistQuery, 8)
-        const json = await response.json()
+        const json: Artist[] = await response.json()
+        if (!active) return
         setArtistList(json)
-        if (json.length && artistName.length) {
-          setArtist(json.find(item => item.name.toLowerCase().startsWith(artistName.toLowerCase())))
-        }
+        setArtist(
+          artistName
+            ? json.find(item => item.name.toLowerCase().startsWith(artistName.toLowerCase())) || null
+            : null
+        )
       } catch (error) {
-        console.log(error)
+        if (active) console.log(error)
       }
     }
+    setArtistList([])
     if (artistQuery.length > 1) {
       getList()
     }
-  }, [artistQuery])
+    return () => {
+      active = false
+    }
+  }, [artistQuery, artistName])
 
-  const handleSubmit = e => {
+  const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault()
     if (artist) {
       showArtist(artist)
@@ -59,7 +68,7 @@ const ArtistInput = () => {
           setArtistList([])
           setArtistQuery("")
         }}
-        onSuggestionSelected={(e, { suggestion, suggestionValue }) => {
+        onSuggestionSelected={(_e, { suggestion, suggestionValue }) => {
           setArtistQuery(suggestionValue)
           setArtist(suggestion)
         }}
@@ -67,13 +76,13 @@ const ArtistInput = () => {
         inputProps={{
           placeholder: t("settings.artist"),
           value: artistName,
-          onChange: (e, { newValue }) => {
+          onChange: (_e, { newValue }) => {
             setArtistName(newValue || "")
             setArtist(
               newValue
                 ? artistList.find(item =>
                     item.name.toLowerCase().startsWith(newValue.toLowerCase())
-                  )
+                  ) || null
                 : null
             )
           },
