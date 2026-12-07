@@ -10,12 +10,12 @@ const ArtistInfo = () => {
   const activeArtist = useAppStore(state => state.activeArtist)
   const hideArtist = useAppStore(state => state.hideArtist)
 
-  const { data: fetchedArtist } = useArtistQuery(activeArtist?.id, {
+  const { data: fetchedArtist } = useArtistQuery(activeArtist?.id || null, {
     enabled: Boolean(activeArtist?.id && activeArtist?.updated === undefined),
     staleTime: 0,
     refetchOnMount: "always",
   })
-  const updateArtistMutation = useUpdateArtistMutation(activeArtist?.id)
+  const updateArtistMutation = useUpdateArtistMutation(activeArtist?.id || null)
 
   const artist = fetchedArtist || activeArtist
 
@@ -24,7 +24,7 @@ const ArtistInfo = () => {
       let threeMonthsAgo = new Date()
       threeMonthsAgo.setMonth(threeMonthsAgo.getMonth() - 3)
       if (!artist.updated || artist.updated < threeMonthsAgo.toISOString()) {
-        updateArtistMutation.mutate(artist.id)
+        updateArtistMutation.mutate()
       }
     }
   }, [artist?.id, artist?.updated])

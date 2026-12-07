@@ -25,7 +25,7 @@ const compares = {
   sneq: { name: "\u2260", key: "sneq", func: (a, b) => typeof a === "string" && typeof b === "string" && a.toLowerCase() !== b.toLowerCase() },
   lt: { name: "<", key: "lt", func: (a, b) => a <= b },
   gt: { name: ">", key: "gt", func: (a, b) => a >= b },
-} satisfies { [K in string]: Compare<K>}
+} satisfies {[K in string]: Compare<K>}
 
 const attributes = {
   name: {
@@ -97,7 +97,7 @@ const attributes = {
     compares: (["gt", "lt", "eq", "neq"] satisfies CompareKey[]).map(cmp => compares[cmp]),
     getValues: rec => [rec.addedDate || ""],
   },
-} satisfies { [K in string]: Attribute<K>}
+} satisfies {[K in string]: Attribute<K>}
 
 export type CompareKey = keyof typeof compares
 

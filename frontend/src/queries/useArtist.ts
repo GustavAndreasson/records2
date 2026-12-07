@@ -4,7 +4,7 @@ import { useAppStore } from "Store"
 import Artist from "Types/Artist"
 import Collection, { PaginatedCollection } from "Types/Collection"
 
-export const fetchArtist = async (artistId: number): Promise<Artist | null> => {
+export const fetchArtist = async (artistId: number | null): Promise<Artist | null> => {
   if (!artistId) return null
   const response = await api.getArtist(artistId)
   if (!response.ok) {
@@ -14,7 +14,7 @@ export const fetchArtist = async (artistId: number): Promise<Artist | null> => {
 }
 
 export const fetchArtistReleases = async (
-  artistId: number,
+  artistId: number | null,
   queryClient: QueryClient,
   onProgress: (progress: number) => void)
   : Promise<Collection | null> =>
@@ -46,7 +46,7 @@ export const fetchArtistReleases = async (
   return collection
 }
 
-export const useArtistQuery = (artistId: number, options = {}) => {
+export const useArtistQuery = (artistId: number| null, options = {}) => {
   return useQuery({
     queryKey: ["artist", artistId],
     queryFn: () => fetchArtist(artistId),
@@ -55,7 +55,7 @@ export const useArtistQuery = (artistId: number, options = {}) => {
   })
 }
 
-export const useArtistCollectionQuery = (artistId: number, options = {}) => {
+export const useArtistCollectionQuery = (artistId: number | null, options = {}) => {
   const queryClient = useQueryClient()
   const updateProgress = useAppStore(state => state.updateProgress)
   return useQuery({
@@ -68,7 +68,7 @@ export const useArtistCollectionQuery = (artistId: number, options = {}) => {
   })
 }
 
-export const useUpdateArtistMutation = (artistId: number) => {
+export const useUpdateArtistMutation = (artistId: number | null) => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationKey: ["artist", artistId],
@@ -85,7 +85,7 @@ export const useUpdateArtistMutation = (artistId: number) => {
   })
 }
 
-export const useUpdateArtistCollectionMutation = (artistId: number) => {
+export const useUpdateArtistCollectionMutation = (artistId: number | null) => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationKey: ["artistCollection", artistId],
