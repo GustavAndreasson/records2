@@ -14,10 +14,10 @@ const Description = ({ description }: DescriptionProps) => {
   const [labels, setLabels] = useState<{[key: string]: MultiDataItem}>({})
   const [releases, setReleases] = useState<{[key: string]: MultiDataItem}>({})
   const [masters, setMasters] = useState<{[key: string]: MultiDataItem}>({})
-  let newArtists: string[] = []
-  let newLabels: string[] = []
-  let newReleases: string[] = []
-  let newMasters: string[] = []
+  const newArtists: string[] = []
+  const newLabels: string[] = []
+  const newReleases: string[] = []
+  const newMasters: string[] = []
 
   useEffect(() => {
     const fetchData = async (dataList: DataList) => {
@@ -44,7 +44,7 @@ const Description = ({ description }: DescriptionProps) => {
 
   type Tag = {
     nesting: boolean
-    generate: (node: Node) => JSX.Element | null
+    generate: (node: Node) => JSX.Element | string
   }
 
   const tags = {
@@ -108,7 +108,7 @@ const Description = ({ description }: DescriptionProps) => {
         </a>
       ),
     },
-    text: { nesting: false, generate: _ => null },
+    text: { nesting: false, generate: node => node.value },
   } satisfies {[K in string]: Tag}
 
   type NodeType = keyof typeof tags
@@ -122,7 +122,7 @@ const Description = ({ description }: DescriptionProps) => {
   const tokenize = (str: string): string[] => str.match(/[^\[\n]+|\[[^\]]+]|\n/g)?.map(t => (t === "\n" ? "[br]" : t)) || []
 
   const parse = (tokens: string[]): Node[] => {
-    let nodes: Node[] = []
+    const nodes: Node[] = []
     let children: string[] = []
     let type: string = ""
     let value = ""
@@ -160,7 +160,7 @@ const Description = ({ description }: DescriptionProps) => {
   const generate = (nodes: Node[]): React.ReactNode =>
     nodes.map((node, i) => (
       <Fragment key={i}>
-        {node.type === "text" ? node.value : tags[node.type].generate(node)}
+        { tags[node.type].generate(node) }
       </Fragment>
     ))
 
