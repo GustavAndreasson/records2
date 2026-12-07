@@ -73,6 +73,9 @@ export const useUpdateArtistMutation = (artistId: number | null) => {
   return useMutation({
     mutationKey: ["artist", artistId],
     mutationFn: async () => {
+      if (!artistId) {
+        return
+      }
       const response = await api.updateArtist(artistId)
       if (!response.ok) {
         throw new Error(response.statusText)
@@ -90,6 +93,9 @@ export const useUpdateArtistCollectionMutation = (artistId: number | null) => {
   return useMutation({
     mutationKey: ["artistCollection", artistId],
     mutationFn: async () => {
+      if (!artistId) {
+        return
+      }
       const response = await api.updateArtistReleases(artistId)
       if (!response.ok) {
         throw new Error(response.statusText)

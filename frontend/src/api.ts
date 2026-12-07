@@ -1,18 +1,20 @@
+import { DataList } from "Types/MultiData"
+
 const api = {
-  getCollection: async (discogsUsername, page) =>
+  getCollection: async (discogsUsername: string, page: number) =>
     fetch("records/collection/" + discogsUsername + "?pagesize=30&page=" + page),
-  updateCollection: async discogsUsername =>
+  updateCollection: async (discogsUsername: string) =>
     fetch("records/collection/" + discogsUsername + "/update"),
-  getRecord: async recordId => fetch("records/record/" + recordId),
-  updateRecord: async recordId => fetch("records/record/" + recordId + "/update"),
-  getArtist: async artistId => fetch("records/artist/" + artistId),
-  getArtistReleases: async (artistId, page) =>
+  getRecord: async (recordId: number) => fetch("records/record/" + recordId),
+  updateRecord: async (recordId: number) => fetch("records/record/" + recordId + "/update"),
+  getArtist: async (artistId: number) => fetch("records/artist/" + artistId),
+  getArtistReleases: async (artistId: number, page: number) =>
     fetch("records/artist/" + artistId + "/releases?pagesize=30&page=" + page),
-  updateArtist: async artistId => fetch("records/artist/" + artistId + "/update"),
-  updateArtistReleases: async artistId => fetch("records/artist/" + artistId + "/releases/update"),
-  getArtistAutocomplete: async (artistStart, length) =>
+  updateArtist: async (artistId: number) => fetch("records/artist/" + artistId + "/update"),
+  updateArtistReleases: async (artistId: number) => fetch("records/artist/" + artistId + "/releases/update"),
+  getArtistAutocomplete: async (artistStart: string, length: number) =>
     fetch("records/artist/autocomplete?q=" + encodeURIComponent(artistStart) + "&l=" + length),
-  getMultipleData: async dataLists =>
+  getMultipleData: async (dataLists: DataList) =>
     fetch(
       "records/multidata?" +
         (dataLists.artists && dataLists.artists.length
@@ -29,7 +31,7 @@ const api = {
           : "")
     ),
   getProgress: async () => fetch("records/progress"),
-  getRate: async currency => fetch("records/rate/" + currency),
+  getRate: async (currency: string) => fetch("records/rate/" + currency),
 }
 
 export default api
