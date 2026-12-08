@@ -9,7 +9,7 @@ const Popup = ({
   title,
   scrolling = false,
   loading = false,
-  hide,
+  hide = null,
 }) => {
   const popups = useAppStore(state => state.popups)
   const hidePopup = useAppStore(state => state.hidePopup)

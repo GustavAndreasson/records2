@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next"
 import { useAppStore } from "Store"
 import Popup from "Components/Popup"
 import FilterValue from "./FilterValue"
-import Filter from "Utils/Filter"
+import Filter, {Attribute, AttributeKey, Compare, CompareKey} from "Utils/Filter"
 import "./Filters.scss"
 
 const Filters = () => {
@@ -11,18 +11,19 @@ const Filters = () => {
   const filters = useAppStore(state => state.filters)
   const setFilters = useAppStore(state => state.setFilters)
 
-  const [attribute, setAttribute] = useState(Object.values(Filter.attributes)[0].key)
-  const [compare, setCompare] = useState(Object.values(Filter.attributes)[0].compares[0].key)
+  const firstAttribute = Object.values(Filter.attributes)[0] as Attribute<AttributeKey>
+  const [attribute, setAttribute] = useState<AttributeKey>(firstAttribute.key)
+  const [compare, setCompare] = useState<CompareKey>((firstAttribute.compares[0] as Compare<CompareKey>).key)
   const [value, setValue] = useState("")
 
-  const handleAttributeChange = event => {
-    setAttribute(event.target.value)
-    setCompare(Filter.attributes[event.target.value].compares[0].key)
+  const handleAttributeChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
+    setAttribute(event.target.value as AttributeKey)
+    setCompare((Filter.attributes[event.target.value as AttributeKey].compares[0] as Compare<CompareKey>).key)
   }
-  const handleCompareChange = event => setCompare(event.target.value)
-  const handleValueChange = val => setValue(val)
+  const handleCompareChange = (event: React.ChangeEvent<HTMLSelectElement>) => setCompare(event.target.value as CompareKey)
+  const handleValueChange = (val: string) => setValue(val)
 
-  const handleAddClick = e => {
+  const handleAddClick = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault()
     setFilters(
       filters.concat({
@@ -34,7 +35,7 @@ const Filters = () => {
     setValue("")
   }
 
-  const handleRemoveClick = index => setFilters(filters.filter((_, i) => i !== index))
+  const handleRemoveClick = (index: number) => setFilters(filters.filter((_, i) => i !== index))
 
   return (
     <Popup name="filters" icon={{ icon: "fas fa-filter" }} title={t("process.filter")}>

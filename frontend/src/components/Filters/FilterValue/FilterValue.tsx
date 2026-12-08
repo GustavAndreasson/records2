@@ -1,10 +1,17 @@
 import React from "react"
-import Filter from "Utils/Filter"
+import Filter, { AttributeKey, CompareKey } from "Utils/Filter"
 import AutoSuggest from "react-autosuggest"
 import { useAppStore } from "Store"
 import { useCollectionQuery, useArtistCollectionQuery } from "Queries"
 
-const FilterValue = ({ attribute, compare, value, handleValueChange }) => {
+interface FilterValueProps {
+  attribute: AttributeKey
+  compare: CompareKey
+  value: string | number
+  handleValueChange: (val: string) => void
+}
+
+const FilterValue = ({ attribute, compare, value, handleValueChange }: FilterValueProps) => {
   const discogsUsername = useAppStore(state => state.discogsUsername)
   const activeArtist = useAppStore(state => state.activeArtist)
   const viewArtistCollection = useAppStore(state => state.viewArtistCollection)
@@ -20,12 +27,13 @@ const FilterValue = ({ attribute, compare, value, handleValueChange }) => {
   const allValues =
     (compare === "seq" || compare === "sneq") &&
     collection
-      .flatMap(Filter.attributes[attribute].getValues)
+      .flatMap<string | number>(Filter.attributes[attribute].getValues)
+      .filter(item => typeof item === "string")
       .sort()
       .filter((item, pos, arr) => item && (!pos || item !== arr[pos - 1]))
 
   const suggestedValues =
-    allValues && allValues.filter(v => v.toLowerCase().startsWith(value.toLowerCase())).slice(0, 10)
+    allValues && allValues.filter(v => v.toLowerCase().startsWith((value as string).toLowerCase())).slice(0, 10)
 
   return Filter.attributes[attribute].type === "text" &&
     (compare === "seq" || compare === "sneq") ? (
@@ -36,13 +44,13 @@ const FilterValue = ({ attribute, compare, value, handleValueChange }) => {
       getSuggestionValue={item => item}
       onSuggestionsFetchRequested={() => {}}
       onSuggestionsClearRequested={() => {}}
-      onSuggestionSelected={(e, { suggestionValue }) => handleValueChange(suggestionValue)}
+      onSuggestionSelected={(_e, { suggestionValue }) => handleValueChange(suggestionValue)}
       suggestions={suggestedValues || []}
       inputProps={{
         className: "filter-value",
         placeholder: "",
-        value: value,
-        onChange: (e, { newValue }) => {
+        value: value as string,
+        onChange: (_e, { newValue }) => {
           handleValueChange(newValue)
         },
       }}

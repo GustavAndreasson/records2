@@ -1,12 +1,12 @@
 import type Record from "Types/Record"
 
-type Compare<K extends string = string> = {
+export type Compare<K extends string = string> = {
   name: string
   key: K
   func: (a: string | number, b: string | number) => boolean
 }
 
-type Attribute<K extends string = string> = {
+export type Attribute<K extends string = string> = {
   key: K
   type: string
   compares: (Compare | undefined)[]
@@ -89,7 +89,7 @@ const attributes = {
     key: "price",
     type: "number",
     compares: (["gt", "lt", "eq"] satisfies CompareKey[]).map(cmp => compares[cmp]),
-    getValues: rec => [parseFloat(rec.price || "0")],
+    getValues: rec => [rec.price || 0],
   },
   addedDate: {
     key: "addedDate",
