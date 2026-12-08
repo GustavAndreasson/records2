@@ -1,7 +1,7 @@
 import React from "react"
 import { useTranslation } from "react-i18next"
 import { useAppStore } from "Store"
-import Order from "Utils/Order"
+import Order, { AttributeKey } from "Utils/Order"
 import "./GridSettings.scss"
 
 const GridSettings = () => {
@@ -11,10 +11,11 @@ const GridSettings = () => {
   const setGridView = useAppStore(state => state.setGridView)
   const setGridColumns = useAppStore(state => state.setGridColumns)
 
-  const handleColumnSelect = attribute =>
+  const orderAttributeKeys = Object.keys(Order.attributes) as AttributeKey[]
+  const handleColumnSelect = (attribute: AttributeKey) =>
     setGridColumns(
-      Object.keys(Order.attributes).filter(
-        attr =>
+      orderAttributeKeys.filter(
+        (attr) =>
           (gridColumns.includes(attr) && attr !== attribute) ||
           (!gridColumns.includes(attr) && attr === attribute)
       )
@@ -41,18 +42,17 @@ const GridSettings = () => {
         <div className="grid-columns-settings">
           <div className="grid-columns-settings-label">{t("settings.columns")}</div>
           <div className="grid-columns-select">
-            {Order.attributes &&
-              Object.keys(Order.attributes).map(attribute => (
-                <div
-                  className={
-                    "grid-columns-option" + (gridColumns.includes(attribute) ? " selected" : "")
-                  }
-                  key={attribute}
-                  onClick={() => handleColumnSelect(attribute)}
-                >
-                  {t("process.attributes." + attribute)}
-                </div>
-              ))}
+            {orderAttributeKeys.map(attribute => (
+              <div
+                className={
+                  "grid-columns-option" + (gridColumns.includes(attribute) ? " selected" : "")
+                }
+                key={attribute}
+                onClick={() => handleColumnSelect(attribute)}
+              >
+                {t("process.attributes." + attribute)}
+              </div>
+            ))}
           </div>
         </div>
       )}

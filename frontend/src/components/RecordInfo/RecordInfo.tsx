@@ -25,7 +25,7 @@ const RecordInfo = () => {
   const { data: rate = 1 } = useRateQuery(currency)
   const updateRecordMutation = useRecordMutation(activeRecordId)
 
-  const cachedRecord = getActiveRecord(collection, artistCollection, viewArtistCollection, activeRecordId)
+  const cachedRecord = getActiveRecord(collection || null, artistCollection || null, viewArtistCollection, activeRecordId)
   const rec = recordDetails || cachedRecord
 
   useEffect(() => {
@@ -33,7 +33,7 @@ const RecordInfo = () => {
       let threeMonthsAgo = new Date()
       threeMonthsAgo.setMonth(threeMonthsAgo.getMonth() - 3)
       if (!rec.updated || rec.updated < threeMonthsAgo.toISOString()) {
-        updateRecordMutation.mutate(rec.id)
+        updateRecordMutation.mutate()
       }
     }
   }, [rec?.id, rec?.updated])
@@ -55,7 +55,7 @@ const RecordInfo = () => {
           hide={hideRecord}
         >
           <div className={"record-info"}>
-            <img className="cover" src={rec.cover} alt={rec.name} />
+            <img className="cover" src={rec.cover || ""} alt={rec.name} />
             <div className="artists">
               <Artists value={rec.artists} />
             </div>
@@ -71,7 +71,7 @@ const RecordInfo = () => {
                   {(rec.release_year || rec.release_country) && (
                     <span className="release-info">
                       {"(" +
-                        (rec.release_year ? rec.release_year + (rec.release_country && ", ") : "") +
+                        (rec.release_year ? rec.release_year + (rec.release_country ? ", " : "") : "") +
                         (rec.release_country ? rec.release_country : "") +
                         ")"}
                     </span>
@@ -119,7 +119,7 @@ const RecordInfo = () => {
                 rec.listens.map((listen, index) => (
                   <div className="listen-link" key={index}>
                     <button type="button" onClick={() => showListen(listen)}>
-                      <img src={listen.icon} alt={listen.name || listen.type} />
+                      <img src={listen.icon || ""} alt={listen.name || listen.type} />
                     </button>
                     {listen.name || listen.type}
                   </div>

@@ -3,7 +3,7 @@ import api from "Api"
 import Record from "Types/Record"
 import Collection from "Types/Collection"
 
-export const fetchRecord = async (recordId: number): Promise<Record | null> => {
+export const fetchRecord = async (recordId: number | null): Promise<Record | null> => {
   if (!recordId) return null
   const response = await api.getRecord(recordId)
   if (!response.ok) {
@@ -12,7 +12,7 @@ export const fetchRecord = async (recordId: number): Promise<Record | null> => {
   return response.json()
 }
 
-export const useRecordQuery = (recordId: number, options = {}) => {
+export const useRecordQuery = (recordId: number | null, options = {}) => {
   return useQuery({
     queryKey: ["record", recordId],
     queryFn: () => fetchRecord(recordId),

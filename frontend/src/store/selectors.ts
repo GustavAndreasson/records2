@@ -128,8 +128,8 @@ export const getDirectLink = ({
 }
 
 export const getActiveRecord = (
-  collection: Record[],
-  artistCollection: Record[],
+  collection: Collection | null,
+  artistCollection: Collection | null,
   viewArtistCollection: boolean,
   activeRecordId: number | null): Record | null => {
   if (!activeRecordId) return null

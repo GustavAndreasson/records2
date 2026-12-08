@@ -4,7 +4,7 @@ import "./LanguageSelect.scss"
 
 const LanguageSelect = () => {
   const { t, i18n } = useTranslation()
-  const handleUpdateLanguage = l => {
+  const handleUpdateLanguage = (l: string) => {
     i18n.changeLanguage(l)
   }
   return (

@@ -8,7 +8,7 @@ const UsernameInput = () => {
   const discogsUsername = useAppStore(state => state.discogsUsername)
   const setDiscogsUsername = useAppStore(state => state.setDiscogsUsername)
   const [user, setUser] = useState(discogsUsername)
-  const handleSubmit = e => {
+  const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault()
     setDiscogsUsername(user)
   }
