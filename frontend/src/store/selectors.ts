@@ -1,3 +1,4 @@
+import { createSelector } from "reselect"
 import FilterUtil, { Filter } from "Utils/Filter"
 import OrderUtil, { Order} from "Utils/Order"
 import Persistent from "Utils/Persistent"
@@ -84,6 +85,23 @@ export const filterAndOrderCollection = ({
     )
     .reduce((col: Record[], rec) => (filterRecord(rec) ? col.concat(rec) : col), [])
 }
+
+export const selectFilteredCollection = createSelector(
+  [
+    (options: filterAndOrderCollection) => options.collection,
+    (options: filterAndOrderCollection) => options.artistCollection,
+    (options: filterAndOrderCollection) => options.viewArtistCollection,
+    (options: filterAndOrderCollection) => options.rate,
+    (options: filterAndOrderCollection) => options.orders,
+    (options: filterAndOrderCollection) => options.filters,
+    (options: filterAndOrderCollection) => options.activeArtist,
+    (options: filterAndOrderCollection) => options.searchQuery,
+  ],
+  (collection, artistCollection, viewArtistCollection, rate, orders, filters, activeArtist, searchQuery) =>
+    filterAndOrderCollection({
+      collection, artistCollection, viewArtistCollection, rate, orders, filters, activeArtist, searchQuery,
+    })
+)
 
 export const getCollectionStats = (orderedFilteredCollection: Record[] | null, rate: number) => {
   if (!orderedFilteredCollection || !rate) {

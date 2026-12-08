@@ -1,8 +1,8 @@
-import React, { useEffect, useMemo } from "react"
+import React, { useEffect } from "react"
 import { forceCheck } from "react-lazyload"
 import { useAppStore } from "Store"
 import { useCollectionQuery, useArtistCollectionQuery, useRateQuery } from "Queries"
-import { filterAndOrderCollection } from "Store/selectors"
+import { selectFilteredCollection } from "Store/selectors"
 import Record from "./Record"
 import GridHeader from "./GridHeader"
 import type RecordType from "Types/Record"
@@ -24,27 +24,16 @@ const Collection = () => {
   )
   const { data: rate = 1 } = useRateQuery(currency)
 
-  const orderedFilteredCollection: RecordType[] | null = useMemo(() => {
-    return filterAndOrderCollection({
-      collection: collection || null,
-      artistCollection: artistCollection || null,
-      viewArtistCollection,
-      rate,
-      orders,
-      filters,
-      activeArtist,
-      searchQuery,
-    })
-  }, [
-    collection,
-    artistCollection,
+  const orderedFilteredCollection: RecordType[] | null = selectFilteredCollection({
+    collection: collection || null,
+    artistCollection: artistCollection || null,
     viewArtistCollection,
     rate,
     orders,
     filters,
     activeArtist,
     searchQuery,
-  ])
+  })
 
   useEffect(() => {
     forceCheck()

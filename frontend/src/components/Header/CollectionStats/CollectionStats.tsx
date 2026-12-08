@@ -2,7 +2,7 @@ import React, { useMemo } from "react"
 import { useTranslation } from "react-i18next"
 import { useAppStore } from "Store"
 import { useCollectionQuery, useArtistCollectionQuery, useRateQuery } from "Queries"
-import { filterAndOrderCollection, getCollectionStats } from "Store/selectors"
+import { selectFilteredCollection, getCollectionStats } from "Store/selectors"
 import "./CollectionStats.scss"
 
 const CollectionStats = () => {
@@ -21,28 +21,17 @@ const CollectionStats = () => {
   )
   const { data: rate = 1 } = useRateQuery(currency)
 
-  const collectionStats = useMemo(() => {
-    const filtered = filterAndOrderCollection({
-      collection: collection || null,
-      artistCollection: artistCollection || null,
-      viewArtistCollection,
-      rate,
-      orders,
-      filters,
-      activeArtist,
-      searchQuery,
-    })
-    return getCollectionStats(filtered, rate)
-  }, [
-    collection,
-    artistCollection,
+  const filtered = selectFilteredCollection({
+    collection: collection || null,
+    artistCollection: artistCollection || null,
     viewArtistCollection,
     rate,
     orders,
     filters,
     activeArtist,
     searchQuery,
-  ])
+  })
+  const collectionStats = useMemo(() => getCollectionStats(filtered, rate), [filtered, rate])
 
   return (
     collectionStats && (
