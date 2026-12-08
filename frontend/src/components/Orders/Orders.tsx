@@ -2,7 +2,7 @@ import React, { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useAppStore } from "Store"
 import Popup from "Components/Popup"
-import Order from "Utils/Order"
+import Order, { Attribute, AttributeKey } from "Utils/Order"
 import "./Orders.scss"
 
 const Orders = () => {
@@ -10,13 +10,20 @@ const Orders = () => {
   const orders = useAppStore(state => state.orders)
   const setOrders = useAppStore(state => state.setOrders)
 
-  const [attribute, setAttribute] = useState(Object.values(Order.attributes)[0].key)
+  const firstAttribute = Object.values(Order.attributes)[0] as Attribute<AttributeKey>
+  const [attribute, setAttribute] = useState<AttributeKey>(firstAttribute.key)
   const [reverse, setReverse] = useState(false)
 
-  const handleAttributeChange = event => setAttribute(Order.attributes[event.target.value].key)
-  const handleReverseChange = event => setReverse(event.target.checked)
+  const handleAttributeChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
+    const value = event.target.value
+    if (value in Order.attributes)
+      setAttribute(value as AttributeKey)
+  }
 
-  const handleAddClick = e => {
+  const handleReverseChange = (event: React.ChangeEvent<HTMLInputElement>) =>
+    setReverse(event.target.checked)
+
+  const handleAddClick = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault()
     setOrders(
       orders.concat({
@@ -27,7 +34,7 @@ const Orders = () => {
     setReverse(false)
   }
 
-  const handleRemoveClick = index => setOrders(orders.filter((_, i) => i !== index))
+  const handleRemoveClick = (index: number) => setOrders(orders.filter((_, i) => i !== index))
 
   return (
     <Popup name="orders" icon={{ icon: "fas fa-sort" }} title={t("process.sort")}>

@@ -1,6 +1,6 @@
 import type Record from "Types/Record"
 
-type Attribute<K extends string = string> = {
+export type Attribute<K extends string = string> = {
   key: K
   getValue: (rec: Record) => string | number
 }
@@ -34,7 +34,7 @@ const attributes = {
   },
   price: {
     key: "price",
-    getValue: rec => (parseFloat(rec.price || "0")),
+    getValue: rec => (rec.price || 0),
   },
   addedDate: {
     key: "addedDate",

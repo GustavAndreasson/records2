@@ -21,10 +21,11 @@ export const useRecordQuery = (recordId: number, options = {}) => {
   })
 }
 
-export const useRecordMutation = (recordId: number) => {
+export const useRecordMutation = (recordId: number | null) => {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async (): Promise<Record> => {
+    mutationFn: async () => {
+      if (!recordId) return null
       const response = await api.updateRecord(recordId)
       if (!response.ok) {
         throw new Error(response.statusText)
@@ -32,6 +33,7 @@ export const useRecordMutation = (recordId: number) => {
       return response.json()
     },
     onSuccess: (updatedRecord) => {
+      if (!recordId) return null
       const targetId = recordId
       queryClient.setQueryData(["record", targetId], updatedRecord)
 

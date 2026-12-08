@@ -23,8 +23,8 @@ const CollectionStats = () => {
 
   const collectionStats = useMemo(() => {
     const filtered = filterAndOrderCollection({
-      collection,
-      artistCollection,
+      collection: collection || null,
+      artistCollection: artistCollection || null,
       viewArtistCollection,
       rate,
       orders,

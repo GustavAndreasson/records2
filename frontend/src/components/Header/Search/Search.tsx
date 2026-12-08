@@ -2,7 +2,12 @@ import React from "react"
 import { useAppStore } from "Store"
 import "./Search.scss"
 
-const Search = ({ showSearch, toggleShowSearch }) => {
+interface SearchProps {
+  showSearch: boolean
+  toggleShowSearch: () => void
+}
+
+const Search = ({ showSearch, toggleShowSearch }: SearchProps) => {
   const searchQuery = useAppStore(state => state.searchQuery)
   const setSearchQuery = useAppStore(state => state.setSearchQuery)
 

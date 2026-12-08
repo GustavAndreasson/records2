@@ -20,18 +20,18 @@ const UpdateButton = () => {
   )
 
   const updateCollectionMutation = useUpdateCollectionMutation(discogsUsername)
-  const updateArtistCollectionMutation = useUpdateArtistCollectionMutation(activeArtist?.id)
+  const updateArtistCollectionMutation = useUpdateArtistCollectionMutation(activeArtist?.id || null)
   const updateRecordMutation = useRecordMutation(activeRecordId)
 
   const collectionLoading = viewArtistCollection ? isArtistFetching : isCollectionFetching
 
   const handleUpdate = async () => {
     if (activeRecordId) {
-      await updateRecordMutation.mutateAsync(activeRecordId)
+      await updateRecordMutation.mutateAsync()
     } else if (viewArtistCollection && activeArtist) {
-      await updateArtistCollectionMutation.mutateAsync(activeArtist.id)
+      await updateArtistCollectionMutation.mutateAsync()
     } else if (discogsUsername) {
-      await updateCollectionMutation.mutateAsync(discogsUsername)
+      await updateCollectionMutation.mutateAsync()
     }
   }
 

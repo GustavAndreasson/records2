@@ -2,6 +2,16 @@ import React from "react"
 import { useAppStore } from "Store"
 import "./Popup.scss"
 
+interface PopupProps {
+  children: React.ReactNode
+  name: string
+  icon?: { image?: string; icon?: string }
+  title?: string
+  scrolling?: boolean
+  loading?: boolean
+  hide?: (() => void) | null
+}
+
 const Popup = ({
   children,
   name,
@@ -10,7 +20,7 @@ const Popup = ({
   scrolling = false,
   loading = false,
   hide = null,
-}) => {
+}: PopupProps) => {
   const popups = useAppStore(state => state.popups)
   const hidePopup = useAppStore(state => state.hidePopup)
 

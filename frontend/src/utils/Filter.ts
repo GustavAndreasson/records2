@@ -8,7 +8,7 @@ export type Compare<K extends string = string> = {
 
 export type Attribute<K extends string = string> = {
   key: K
-  type: string
+  type: "date" | "text" | "number"
   compares: (Compare | undefined)[]
   getValues: (rec: Record) => (string | number)[]
 }
