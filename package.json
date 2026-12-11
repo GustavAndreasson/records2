@@ -4,8 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev": "webpack --mode development ./frontend/src/index.js --output-path ./frontend/static/frontend/",
-    "build": "webpack --mode production ./frontend/src/index.js --output-path ./frontend/static/frontend/"
+    "dev": "webpack --mode development ./frontend/src/index.tsx --output-path ./frontend/static/frontend/",
+    "build": "webpack --mode production ./frontend/src/index.tsx --output-path ./frontend/static/frontend/"
   },
   "repository": {
     "type": "git",
@@ -23,7 +23,7 @@
     "@babel/preset-env": "^7.11.5",
     "@babel/preset-react": "^7.10.4",
     "@babel/preset-typescript": "^7.29.17",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-autosuggest": "^10.1.11",
     "@types/react-dom": "^19.3.0",
@@ -31,8 +31,8 @@
     "@types/react-lazyload": "^3.2.3",
     "babel-loader": "^8.1.0",
     "css-loader": "^6.5.1",
-    "react": "^16.13.1",
-    "react-dom": "^16.13.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "sass": "^1.85.1",
     "sass-loader": "^16.0.0",
     "style-loader": "^1.3.0",

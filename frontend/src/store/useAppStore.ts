@@ -1,12 +1,13 @@
 import { create } from "zustand"
-import Filter, { Filter as FilterType } from "Utils/Filter"
-import Order, { Order as OrderType, AttributeKey } from "Utils/Order"
-import Persistent from "Utils/Persistent"
+import { persist, createJSONStorage } from 'zustand/middleware'
+import { Filter as FilterType } from "Utils/Filter"
+import { Order as OrderType, AttributeKey } from "Utils/Order"
+import localWithQueryPriorityStorage, { Query } from "Store/localWithQueryPriorityStorage";
 import Record, { Listen } from "Types/Record"
 import Artist from "Types/Artist"
 import Progress from "Types/Progress"
 
-Persistent.init([
+/*Persistent.init([
   { path: "filters", lsKey: "filters", qKey: "f", validate: Filter.validate, default: [] },
   { path: "orders", lsKey: "orders", qKey: "o", validate: Order.validate, default: [] },
   { path: "discogsUsername", lsKey: "discogs_username", qKey: "u", default: "" },
@@ -20,7 +21,7 @@ Persistent.init([
   },
   { path: "gridView", lsKey: "grid_view", default: false },
   { path: "gridColumns", lsKey: "grid_columns", default: ["artists", "name"] },
-])
+])*/
 
 type DefaultState = {
   discogsUsername: string
@@ -94,73 +95,91 @@ export type State = DefaultState & {
   setStatus: (status: string) => void
 }
 
-const initialPersistedState: DefaultState = Persistent.getInitialState(defaultState) as DefaultState
+export const queryStateProps: Query[] = [
+  { key: "discogsUsername", q: "u", type: "string" },
+  { key: "activeArtist", q: "a", type: "ref" },
+  { key: "viewArtistCollection", q: "va", type: "bool" },
+  { key: "filters", q: "f" , type: "object"},
+  { key: "orders", q: "o" , type: "object"},
+  { key: "activeRecord", q: "r", type: "number" },
+]
 
-if (typeof window !== "undefined" && window.history && window.location) {
-  window.history.replaceState({}, document.title, window.location.protocol + "//" + window.location.host + window.location.pathname)
-}
+export const useAppStore = create<State>()(
+  persist(
+    (set) => ({
+      ...defaultState,
 
-export const useAppStore = create<State>((set) => ({
-  ...initialPersistedState,
+      // Actions
+      setDiscogsUsername: (discogsUsername) => set({ discogsUsername }),
+      setCurrency: (currency) => set({ currency }),
+      setActiveArtist: (activeArtist) => set({ activeArtist }),
+      showArtist: (activeArtist) => set({ activeArtist, activeRecord: null, viewArtistCollection: false }),
+      hideArtist: () => set({ activeArtist: null, viewArtistCollection: false }),
+      setActiveRecord: (activeRecord) => set({ activeRecord }),
+      showRecord: (record) => set({ activeRecord: record?.id, popups: "recordInfo" }),
+      hideRecord: () => set({ activeRecord: null }),
+      setActiveListen: (activeListen) => set({ activeListen }),
+      showListen: (activeListen) => set({ activeListen, popups: "recordInfo.listen" }),
+      setViewArtistCollection: (viewArtistCollection) => set({ viewArtistCollection }),
+      toggleViewArtistCollection: () => set((state) => ({ viewArtistCollection: !state.viewArtistCollection })),
 
-  // Actions
-  setDiscogsUsername: (discogsUsername) => set({ discogsUsername }),
-  setCurrency: (currency) => set({ currency }),
-  setActiveArtist: (activeArtist) => set({ activeArtist }),
-  showArtist: (activeArtist) => set({ activeArtist, activeRecord: null, viewArtistCollection: false }),
-  hideArtist: () => set({ activeArtist: null, viewArtistCollection: false }),
-  setActiveRecord: (activeRecord) => set({ activeRecord }),
-  showRecord: (record) => set({ activeRecord: record?.id, popups: "recordInfo" }),
-  hideRecord: () => set({ activeRecord: null }),
-  setActiveListen: (activeListen) => set({ activeListen }),
-  showListen: (activeListen) => set({ activeListen, popups: "recordInfo.listen" }),
-  setViewArtistCollection: (viewArtistCollection) => set({ viewArtistCollection }),
-  toggleViewArtistCollection: () => set((state) => ({ viewArtistCollection: !state.viewArtistCollection })),
-  
-  // Search & Filter Actions
-  setSearchQuery: (searchQuery) => set({ searchQuery }),
-  setFilters: (filters) => set({ filters }),
-  addFilter: (filter) =>
-    set((state) => {
-      if (state.filters.some(
-        (f) =>
-            f.attribute === filter.attribute &&
-            f.compare === filter.compare &&
-            f.value === filter.value
-      )) {
-        return { activeRecord: null }
-      }
-      return {
-        filters: [...state.filters, filter],
-        activeRecord: null,
-      }
+      // Search & Filter Actions
+      setSearchQuery: (searchQuery) => set({ searchQuery }),
+      setFilters: (filters) => set({ filters }),
+      addFilter: (filter) =>
+        set((state) => {
+          if (state.filters.some(
+            (f) =>
+                f.attribute === filter.attribute &&
+                f.compare === filter.compare &&
+                f.value === filter.value
+          )) {
+            return { activeRecord: null }
+          }
+          return {
+            filters: [...state.filters, filter],
+            activeRecord: null,
+          }
+        }),
+      setOrders: (orders) => set({ orders }),
+
+      // UI Actions
+      setGridView: (gridView) => set({ gridView }),
+      setGridColumns: (gridColumns) => set({ gridColumns }),
+      showPopup: (popups) => set({ popups }),
+      hidePopup: (popup) =>
+        set((state) => ({
+          popups:
+            state.popups.indexOf(popup) === 0
+              ? popup.substring(0, popup.lastIndexOf("."))
+              : state.popups,
+        })),
+      addRecordLoading: (recordId) =>
+        set((state) => ({ recordsLoading: [...state.recordsLoading, recordId] })),
+      removeRecordLoading: (recordId) =>
+        set((state) => ({
+          recordsLoading: state.recordsLoading.filter((id) => id !== recordId),
+        })),
+      setCollectionLoading: (collectionLoading) => set({ collectionLoading }),
+      setProgress: (progress) => set({ progress }),
+      updateProgress: (progress) =>
+        set((state) => ({ progress: { ...state.progress, ...progress } })),
+      setStatus: (status) => set({ status }),
     }),
-  setOrders: (orders) => set({ orders }),
-
-  // UI Actions
-  setGridView: (gridView) => set({ gridView }),
-  setGridColumns: (gridColumns) => set({ gridColumns }),
-  showPopup: (popups) => set({ popups }),
-  hidePopup: (popup) =>
-    set((state) => ({
-      popups:
-        state.popups.indexOf(popup) === 0
-          ? popup.substring(0, popup.lastIndexOf("."))
-          : state.popups,
-    })),
-  addRecordLoading: (recordId) =>
-    set((state) => ({ recordsLoading: [...state.recordsLoading, recordId] })),
-  removeRecordLoading: (recordId) =>
-    set((state) => ({
-      recordsLoading: state.recordsLoading.filter((id) => id !== recordId),
-    })),
-  setCollectionLoading: (collectionLoading) => set({ collectionLoading }),
-  setProgress: (progress) => set({ progress }),
-  updateProgress: (progress) =>
-    set((state) => ({ progress: { ...state.progress, ...progress } })),
-  setStatus: (status) => set({ status }),
-}))
-
-Persistent.subscribe(useAppStore)
+    {
+      name: "records",
+      storage: createJSONStorage(() => localWithQueryPriorityStorage<State>(queryStateProps)),
+      partialize: state => ({
+        discogsUsername: state.discogsUsername,
+        currency: state.currency,
+        activeArtist: state.activeArtist,
+        filters: state.filters,
+        orders: state.orders,
+        viewArtistCollection: state.viewArtistCollection,
+        gridView: state.gridView,
+        gridColumns: state.gridColumns
+      })
+    }
+  ))
 
 export default useAppStore

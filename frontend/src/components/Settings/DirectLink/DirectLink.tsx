@@ -1,24 +1,9 @@
-import React, { useMemo } from "react"
-import { useAppStore } from "Store"
-import { getDirectLink } from "Store/selectors"
+import React from "react"
+import { useDirectLink } from "Store"
 import "./DirectLink.scss"
 
 const DirectLink = () => {
-  const discogsUsername = useAppStore(state => state.discogsUsername)
-  const orders = useAppStore(state => state.orders)
-  const filters = useAppStore(state => state.filters)
-  const activeArtist = useAppStore(state => state.activeArtist)
-  const viewArtistCollection = useAppStore(state => state.viewArtistCollection)
-
-  const directLink = useMemo(() => {
-    return getDirectLink({
-      discogsUsername,
-      orders,
-      filters,
-      activeArtist,
-      viewArtistCollection,
-    })
-  }, [discogsUsername, orders, filters, activeArtist, viewArtistCollection])
+  const directLink = useDirectLink()
 
   const copyLink = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault()

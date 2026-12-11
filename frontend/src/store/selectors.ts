@@ -1,9 +1,9 @@
 import { createSelector } from "reselect"
+import qs from "query-string"
 import FilterUtil, { Filter } from "Utils/Filter"
 import OrderUtil, { Order} from "Utils/Order"
-import Persistent from "Utils/Persistent"
 import type Collection from "Types/Collection"
-import type Record from "Types/Record"
+import type RecordType from "Types/Record"
 import type Artist from "Types/Artist"
 
 interface filterAndOrderCollection {
@@ -26,13 +26,13 @@ export const filterAndOrderCollection = ({
   filters = [],
   activeArtist = null,
   searchQuery = "",
-}: filterAndOrderCollection): Record[] | null => {
+}: filterAndOrderCollection): RecordType[] | null => {
   const currentCollection = viewArtistCollection ? artistCollection : collection
   if (!currentCollection) {
     return null
   }
   const records = Object.values(currentCollection)
-  const filterRecord = (rec: Record) =>
+  const filterRecord = (rec: RecordType) =>
     (!activeArtist ||
       viewArtistCollection ||
       (rec.artists && rec.artists.map((artist) => artist.artist.id).includes(activeArtist.id)) ||
@@ -80,10 +80,10 @@ export const filterAndOrderCollection = ({
   return (orders || [])
     .concat({ attribute: "id", reverse: false } as Order)
     .reduceRight(
-      (col: Record[], order) => OrderUtil.run(order)(col),
+      (col: RecordType[], order) => OrderUtil.run(order)(col),
       records
     )
-    .reduce((col: Record[], rec) => (filterRecord(rec) ? col.concat(rec) : col), [])
+    .reduce((col: RecordType[], rec) => (filterRecord(rec) ? col.concat(rec) : col), [])
 }
 
 export const selectFilteredCollection = createSelector(
@@ -103,7 +103,7 @@ export const selectFilteredCollection = createSelector(
     })
 )
 
-export const getCollectionStats = (orderedFilteredCollection: Record[] | null, rate: number) => {
+export const getCollectionStats = (orderedFilteredCollection: RecordType[] | null, rate: number) => {
   if (!orderedFilteredCollection || !rate) {
     return null
   }
@@ -126,30 +126,15 @@ interface getDirectLinkProps {
   orders: Order[]
   filters: Filter[]
   activeArtist: Artist | null
+  activeRecord: number | null
   viewArtistCollection: boolean
-}
-
-export const getDirectLink = ({
-  discogsUsername,
-  orders,
-  filters,
-  activeArtist,
-  viewArtistCollection,
-}: getDirectLinkProps) => {
-  return Persistent.query({
-    discogsUsername,
-    orders,
-    filters,
-    activeArtist,
-    viewArtistCollection,
-  })
 }
 
 export const getActiveRecord = (
   collection: Collection | null,
   artistCollection: Collection | null,
   viewArtistCollection: boolean,
-  activeRecordId: number | null): Record | null => {
+  activeRecordId: number | null): RecordType | null => {
   if (!activeRecordId) return null
   const col = viewArtistCollection ? artistCollection : collection
   return col && activeRecordId in col ? (col[activeRecordId] || null) : null
