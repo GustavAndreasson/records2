@@ -6,18 +6,27 @@ export type Query = {
   key: string
   q: string
   type: QueryType
+  validate?: (value: unknown) => unknown
+}
+
+const parseIntThrow = (value: string) => {
+  const parsed = parseInt(value)
+  if (isNaN(parsed)) {
+    throw new Error("Value is not a number")
+  }
+  return parsed
 }
 
 const getValue: Record<QueryType, (value: string) => unknown> = {
   'string': v=> v,
-  'number': v => parseInt(v),
+  'number': v => parseIntThrow(v),
   'bool': v => Boolean(v),
   'object': v => JSON.parse(v),
-  'ref': v => ({id: parseInt(v), name:""})
+  'ref': v => ({id: parseIntThrow(v), name:""})
 }
 
 
-function consumeQueryOverrides<AppState>(queries: Query[]): Partial<AppState> {
+const consumeQueryOverrides = <AppState>(queries: Query[]): Partial<AppState> => {
   if (typeof window === 'undefined') return {}
 
   const params = new URLSearchParams(window.location.search)
@@ -25,10 +34,12 @@ function consumeQueryOverrides<AppState>(queries: Query[]): Partial<AppState> {
   let consumedAny = false
 
   queries.forEach(q => {
-    const value = params.get(q.q)
-    if (value) {
+    const stringValue = params.get(q.q)
+    if (stringValue) {
       try {
-        overrides[q.key] = getValue[q.type](value)
+        let value = getValue[q.type](stringValue)
+        value = q.validate ? q.validate(value) : value
+        overrides[q.key] = value
         params.delete(q.q)
         consumedAny = true
       } catch (e) {
@@ -47,32 +58,7 @@ function consumeQueryOverrides<AppState>(queries: Query[]): Partial<AppState> {
   return overrides as Partial<AppState>
 }
 
-// 2. Wrap localStorage so getItem prioritizes & clears the query string
-/*const localWithQueryPriority: StateStorage = {
-  getItem: (name) => {
-    const rawLocal = localStorage.getItem(name)
-    const queryOverrides = consumeQueryOverrides()
-
-    // Nothing in localStorage and nothing in URL
-    if (!rawLocal && Object.keys(queryOverrides).length === 0) {
-      return null
-    }
-
-    const parsed = rawLocal ? JSON.parse(rawLocal) : { state: {}, version: 0 }
-
-    return JSON.stringify({
-      ...parsed,
-      state: {
-        ...parsed.state,
-        ...queryOverrides, // Query string wins over localStorage
-      },
-    })
-  },
-  setItem: (name, value) => localStorage.setItem(name, value),
-  removeItem: (name) => localStorage.removeItem(name),
-}*/
-
-function localWithQueryPriority<AppState>(queries: Query[]): StateStorage {
+const localWithQueryPriority = <AppState>(queries: Query[]): StateStorage => {
   return {
     getItem: (name) => {
       const rawLocal = localStorage.getItem(name)

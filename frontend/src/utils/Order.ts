@@ -67,15 +67,18 @@ export default {
             ? -1
             : 0)
       ),
-  validate: (orders: Order[]): Order[] => {
+  validate: (orders: unknown): Order[] => {
+    if (!Array.isArray(orders)) {
+      throw new Error("Order syntax error: expected an array");
+    }
     if (
       orders.every(
-        o => o.attribute && Object.keys(attributes).includes(o.attribute) && o.reverse !== undefined
+        o => o.attribute && o.attribute in attributes && o.reverse !== undefined
       )
     ) {
       return orders
     } else {
-      throw "Order syntax error"
+      throw new Error("Order syntax error")
     }
   },
 }

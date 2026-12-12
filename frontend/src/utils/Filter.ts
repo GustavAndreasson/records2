@@ -109,6 +109,12 @@ export type Filter = {
   value: string | number
 }
 
+const isAttributeKey = (key: unknown): key is AttributeKey =>
+  typeof key === "string" && key in attributes
+
+const isCompareKey = (key: unknown): key is CompareKey =>
+  typeof key === "string" && key in compares
+
 export default {
   attributes: attributes,
   compares: compares,
@@ -122,20 +128,29 @@ export default {
         : attributes[attribute]
             .getValues(rec)
             .some(recVal => compares[compare].func(recVal, value)),
-  validate: (filters: Filter[]) => {
+  validate: (filters: unknown) => {
+    if (!Array.isArray(filters)) {
+      throw new Error("Filter syntax error: expected an array");
+    }
     if (
       filters.every(
-        f =>
-          f.attribute &&
-          Object.keys(attributes).includes(f.attribute) &&
-          f.compare &&
-          attributes[f.attribute].compares.some(c => c.key === f.compare) &&
-          f.value !== undefined
+        (f): f is Filter => {
+          if (typeof f !== "object" || f === null) return false;
+          const attr = (f as Filter).attribute;
+          const compare = (f as Filter).compare;
+          const value = (f as Filter).value;
+
+          if (!isAttributeKey(attr)) return false
+          if (!isCompareKey(compare)) return false
+          if (value === undefined) return false
+
+          return  attributes[attr].compares.some((c) => c.key === compare)
+        }
       )
     ) {
       return filters
     } else {
-      throw "Filter syntax error"
+      throw new Error("Filter syntax error")
     }
   },
 }

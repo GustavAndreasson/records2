@@ -1,7 +1,7 @@
 import { create } from "zustand"
 import { persist, createJSONStorage } from 'zustand/middleware'
-import { Filter as FilterType } from "Utils/Filter"
-import { Order as OrderType, AttributeKey } from "Utils/Order"
+import Filter, { Filter as FilterType } from "Utils/Filter"
+import Order, { Order as OrderType, AttributeKey } from "Utils/Order"
 import localWithQueryPriorityStorage, { Query } from "Store/localWithQueryPriorityStorage";
 import Record, { Listen } from "Types/Record"
 import Artist from "Types/Artist"
@@ -99,8 +99,8 @@ export const queryStateProps: Query[] = [
   { key: "discogsUsername", q: "u", type: "string" },
   { key: "activeArtist", q: "a", type: "ref" },
   { key: "viewArtistCollection", q: "va", type: "bool" },
-  { key: "filters", q: "f" , type: "object"},
-  { key: "orders", q: "o" , type: "object"},
+  { key: "filters", q: "f" , type: "object", validate: Filter.validate},
+  { key: "orders", q: "o" , type: "object", validate: Order.validate},
   { key: "activeRecord", q: "r", type: "number" },
 ]
 
