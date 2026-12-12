@@ -7,22 +7,6 @@ import Record, { Listen } from "Types/Record"
 import Artist from "Types/Artist"
 import Progress from "Types/Progress"
 
-/*Persistent.init([
-  { path: "filters", lsKey: "filters", qKey: "f", validate: Filter.validate, default: [] },
-  { path: "orders", lsKey: "orders", qKey: "o", validate: Order.validate, default: [] },
-  { path: "discogsUsername", lsKey: "discogs_username", qKey: "u", default: "" },
-  { path: "currency", lsKey: "currency", default: "SEK" },
-  { path: "activeArtist", lsKey: "active_artist", qKey: "a", ref: true, default: null },
-  {
-    path: "viewArtistCollection",
-    lsKey: "view_artist_collection",
-    qKey: "va",
-    default: false,
-  },
-  { path: "gridView", lsKey: "grid_view", default: false },
-  { path: "gridColumns", lsKey: "grid_columns", default: ["artists", "name"] },
-])*/
-
 type DefaultState = {
   discogsUsername: string
   currency: string

@@ -1,18 +1,12 @@
-import React, { useMemo } from "react"
+import React from "react"
 import { useTranslation } from "react-i18next"
-import { useAppStore, useFilteredOrderedCollection } from "Store"
-import { useRateQuery } from "Queries"
-import { getCollectionStats } from "Store/selectors"
+import { useCollectionStats } from "Store"
 import "./CollectionStats.scss"
 
 const CollectionStats = () => {
   const { t } = useTranslation()
-  const currency = useAppStore(state => state.currency)
 
-  const { data: rate = 1 } = useRateQuery(currency)
-
-  const filtered = useFilteredOrderedCollection()
-  const collectionStats = useMemo(() => getCollectionStats(filtered, rate), [filtered, rate])
+  const collectionStats = useCollectionStats()
 
   return (
     collectionStats && (

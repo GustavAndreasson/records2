@@ -9,22 +9,19 @@ export type Query = {
   validate?: (value: unknown) => unknown
 }
 
-const parseIntThrow = (value: string) => {
-  const parsed = parseInt(value)
-  if (isNaN(parsed)) {
-    throw new Error("Value is not a number")
-  }
-  return parsed
+const assertType = (value: unknown, type: string) => {
+  if (typeof value !== type)
+    throw new Error("Value is not of type " + type)
+  return value
 }
 
 const getValue: Record<QueryType, (value: string) => unknown> = {
   'string': v=> v,
-  'number': v => parseIntThrow(v),
-  'bool': v => Boolean(v),
+  'number': v => assertType(JSON.parse(v), "number"),
+  'bool': v => assertType(JSON.parse(v), "boolean"),
   'object': v => JSON.parse(v),
-  'ref': v => ({id: parseIntThrow(v), name:""})
+  'ref': v => ({id: assertType(JSON.parse(v), "number"), name:""})
 }
-
 
 const consumeQueryOverrides = <AppState>(queries: Query[]): Partial<AppState> => {
   if (typeof window === 'undefined') return {}

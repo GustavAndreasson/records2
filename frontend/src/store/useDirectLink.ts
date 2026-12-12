@@ -16,7 +16,7 @@ const useDirectLink = () => {
   if (filters) query["f"] = JSON.stringify(filters)
   if (activeArtist) query["a"] = JSON.stringify(activeArtist.id)
   if (activeRecord) query["r"] = JSON.stringify(activeRecord)
-  if (viewArtistCollection) query["va"] = JSON.stringify(viewArtistCollection)
+  if (activeArtist) query["va"] = JSON.stringify(viewArtistCollection)
 
   return useMemo(() => {
     return window.location.protocol + "//" + window.location.host + "?" + qs.stringify(query)

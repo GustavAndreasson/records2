@@ -1,7 +1,6 @@
 import React, { useEffect } from "react"
-import { useAppStore } from "Store"
-import { useCollectionQuery, useArtistCollectionQuery, useRecordQuery, useRecordMutation, useRateQuery } from "Queries"
-import { getActiveRecord } from "Store/selectors"
+import { useAppStore, useActiveRecord } from "Store"
+import { useRecordQuery, useRecordMutation, useRateQuery } from "Queries"
 import Popup from "Components/Popup"
 import { Artists, Formats, Genres, Price, Year } from "Components/Attributes"
 import Listen from "./Listen"
@@ -9,23 +8,16 @@ import "./RecordInfo.scss"
 
 const RecordInfo = () => {
   const activeRecordId = useAppStore(state => state.activeRecord)
-  const discogsUsername = useAppStore(state => state.discogsUsername)
-  const activeArtist = useAppStore(state => state.activeArtist)
-  const viewArtistCollection = useAppStore(state => state.viewArtistCollection)
   const recordsLoading = useAppStore(state => state.recordsLoading)
   const currency = useAppStore(state => state.currency)
   const hideRecord = useAppStore(state => state.hideRecord)
   const showListen = useAppStore(state => state.showListen)
 
-  const { data: collection } = useCollectionQuery(discogsUsername)
-  const { data: artistCollection } = useArtistCollectionQuery(
-    viewArtistCollection && activeArtist ? activeArtist.id : null
-  )
   const { data: recordDetails, isFetching: isRecordFetching } = useRecordQuery(activeRecordId)
   const { data: rate = 1 } = useRateQuery(currency)
   const updateRecordMutation = useRecordMutation(activeRecordId)
 
-  const cachedRecord = getActiveRecord(collection || null, artistCollection || null, viewArtistCollection, activeRecordId)
+  const cachedRecord = useActiveRecord()
   const rec = recordDetails || cachedRecord
 
   useEffect(() => {

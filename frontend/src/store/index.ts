@@ -1,4 +1,5 @@
 export { useAppStore, queryStateProps, default } from "./useAppStore"
+export { default as useActiveRecord } from "./useActiveRecord"
+export { default as useCollectionStats } from "./useCollectionStats"
 export { default as useDirectLink } from "./useDirectLink"
 export { default as useFilteredOrderedCollection } from "./useFilteredOrderedCollection"
-export * from "./selectors"
