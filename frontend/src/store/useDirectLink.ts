@@ -1,6 +1,5 @@
 import {useAppStore } from "Store"
-import {useMemo} from "react";
-import qs from "query-string";
+import qs from "query-string"
 
 const useDirectLink = () => {
   const discogsUsername = useAppStore(state => state.discogsUsername)
@@ -12,15 +11,18 @@ const useDirectLink = () => {
 
   const query: Record<string, string> = {}
   if (discogsUsername) query["u"] = discogsUsername
-  if (orders) query["o"] = JSON.stringify(orders)
-  if (filters) query["f"] = JSON.stringify(filters)
-  if (activeArtist) query["a"] = JSON.stringify(activeArtist.id)
+  if (orders.length) query["o"] = JSON.stringify(orders)
+  if (filters.length) query["f"] = JSON.stringify(filters)
+  if (activeArtist) {
+    query["a"] = JSON.stringify(activeArtist.id)
+    query["va"] = JSON.stringify(viewArtistCollection)
+  }
   if (activeRecord) query["r"] = JSON.stringify(activeRecord)
-  if (activeArtist) query["va"] = JSON.stringify(viewArtistCollection)
 
-  return useMemo(() => {
-    return window.location.protocol + "//" + window.location.host + "?" + qs.stringify(query)
-  }, [discogsUsername, orders, filters, activeArtist, viewArtistCollection])
+  const queryString = qs.stringify(query)
+  const baseUrl = `${window.location.protocol}//${window.location.host}`
+
+  return queryString ? `${baseUrl}?${queryString}` : baseUrl
 }
 
 export default useDirectLink

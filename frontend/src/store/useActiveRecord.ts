@@ -1,20 +1,37 @@
 import { useAppStore } from "Store"
+import {useShallow} from "zustand/react/shallow"
 import {useArtistCollectionQuery, useCollectionQuery} from "Queries"
 
 const useActiveRecord = () => {
-  const activeRecordId = useAppStore(state => state.activeRecord)
-  const discogsUsername = useAppStore(state => state.discogsUsername)
-  const activeArtist = useAppStore(state => state.activeArtist)
-  const viewArtistCollection = useAppStore(state => state.viewArtistCollection)
+  const { activeRecordId, discogsUsername, artistId, viewArtistCollection } = useAppStore(
+    useShallow((state) => {
+      if (!state.activeRecord) {
+        return {
+          activeRecordId: null,
+          discogsUsername: null,
+          artistId: null,
+          viewArtistCollection: false,
+        }
+      }
+      return {
+        activeRecordId: state.activeRecord,
+        discogsUsername: state.discogsUsername,
+        artistId: state.viewArtistCollection && state.activeArtist ? state.activeArtist.id : null,
+        viewArtistCollection: state.viewArtistCollection,
+      }
+    })
+  )
 
-  const { data: collection } = useCollectionQuery(discogsUsername)
+  const { data: collection } = useCollectionQuery(
+    activeRecordId && !viewArtistCollection ? discogsUsername : ""
+  )
   const { data: artistCollection } = useArtistCollectionQuery(
-    viewArtistCollection && activeArtist ? activeArtist.id : null
+    activeRecordId && viewArtistCollection ? artistId : null
   )
 
   if (!activeRecordId) return null
   const col = viewArtistCollection ? artistCollection : collection
-  return col && activeRecordId in col ? (col[activeRecordId] || null) : null
+  return col?.[activeRecordId] ?? null
 }
 
 export default useActiveRecord

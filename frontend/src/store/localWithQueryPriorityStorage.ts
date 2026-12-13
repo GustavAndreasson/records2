@@ -40,7 +40,7 @@ const consumeQueryOverrides = <AppState>(queries: Query[]): Partial<AppState> =>
         params.delete(q.q)
         consumedAny = true
       } catch (e) {
-        console.error("Query param " + q.q + " (" + q.key + ") not correctly formatted")
+        console.error("Query param " + q.q + " (" + q.key + ") not correctly formatted", (e as Error).message)
       }
     }
   })
