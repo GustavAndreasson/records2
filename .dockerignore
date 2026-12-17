@@ -8,4 +8,6 @@ __pycache__/
 node_modules/
 datadump/
 media/
+static/
+frontend/static/frontend/
 .vscode/

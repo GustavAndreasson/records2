@@ -35,6 +35,15 @@ ALLOWED_HOSTS = [
     config("SITE_URL", default=""),
 ]
 
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    CSRF_TRUSTED_ORIGINS = [
+        f"https://{config('SITE_URL', default='')}",
+        f"https://www.{config('SITE_URL', default='')}",
+    ]
+
 
 # Application definition
 

@@ -7,13 +7,14 @@ __pycache__
 .env
 node_modules
 logs
-frontend/src
 datadump
 media
+/static
+/frontend/static/frontend
 .dockerignore
 .vscode
+.junie
+.idea
 Dockerfile
 docker-compose.yml
 start.sh
-webpack.config.js
-.babelrc

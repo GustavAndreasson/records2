@@ -1,0 +1,30 @@
+# Stage 1: Build React frontend
+FROM node:20-alpine AS frontend-builder
+WORKDIR /app
+COPY package*.json tsconfig.json webpack.config.js .babelrc global.d.ts ./
+COPY frontend ./frontend
+RUN npm ci && npm run build
+
+# Stage 2: Build Python backend
+FROM python:3.11-alpine3.19
+
+ENV PIP_NO_CACHE_DIR=off \
+    PIP_DISABLE_PIP_VERSION_CHECK=on \
+    PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1
+
+WORKDIR /app/
+
+COPY requirements.txt /app/
+RUN apk update && \
+    apk add --no-cache python3 libjpeg mariadb-connector-c-dev netcat-openbsd && \
+    apk add --no-cache --virtual .tmp python3-dev gcc mariadb-dev libc-dev zlib-dev jpeg-dev && \
+    pip install --upgrade pip && \
+    pip install -r requirements.txt && \
+    apk del .tmp
+
+COPY . /app/
+COPY --from=frontend-builder /app/frontend/static/frontend /app/frontend/static/frontend
+
+RUN chmod +x /app/start.prod.sh
+CMD ["sh", "/app/start.prod.sh"]
