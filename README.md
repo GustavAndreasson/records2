@@ -21,11 +21,10 @@ docker-compose up --build
 On server run:
 
 ```sh
-cd /directory/of/records2/
-python3 -m venv venv
+mkdir /directory/of/records2/
 ```
 
-Add a file .env (copy of env.template) in the records2 directory with correct links to mysql and redis.
+Add a file .env (copy of env.template) in the records2 directory with correct passwords and keys.
 
 Then run this from development machine (use switch '-r' if not on local network):
 
@@ -36,32 +35,8 @@ sh dev/deploy.sh
 Recommended crontab:
 
 ```sh
-*/3 * * * * cd /directory/of/records2/ && /directory/of/records2/venv/bin/python manage.py updaterecords 30 >> /directory/of/records2/logs/updateRecords.log 2>&1
-0 2 * * * cd /directory/of/records2/ && /directory/of/records2/venv/bin/python manage.py updatecollections >> /directory/of/records2/logs/updateCollections.log 2>&1
-```
-
-Apache configuration:
-
-```sh
-Alias /static /directory/of/records2/static
-<Directory /directory/of/records2/static>
-        Require all granted
-</Directory>
-
-Alias /media /directory/of/records2/media
-<Directory /directory/of/records2/media>
-        Require all granted
-</Directory>
-
-<Directory /directory/of/records2/records2>
-        <Files wsgi.py>
-                Require all granted
-        </Files>
-</Directory>
-
-WSGIDaemonProcess records2 python-path=/directory/of/records2 python-home=/directory/of/records2/venv
-WSGIProcessGroup records2
-WSGIScriptAlias / /directory/of/records2/records2/wsgi.py
+*/3 * * * * cd /home/gustav/records2/ && docker compose -f docker-compose.prod.yml exec -T web python manage.py updaterecords 30 >> /home/gustav/records2/logs/updateRecords.log 2>>/home/gustav/records2/logs/updateRecords-error.log
+0 2 * * * cd /home/gustav/records2/ && docker compose -f docker-compose.prod.yml exec -T web python manage.py updatecollections >> /home/gustav/records2/logs/updateCollections.log 2>>/home/gustav/records2/logs/updateCollections-error.log
 ```
 
 ## Admin interface
