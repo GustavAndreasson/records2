@@ -1,12 +1,18 @@
-version: '3.9'
-
 services:
   redis:
-    image: redis:alpine3.16
+    image: redis:7-alpine
+    command: >
+      redis-server
+      --appendonly yes
+      --save 60 100
+      --maxmemory 512mb
+      --maxmemory-policy allkeys-lru
     restart: unless-stopped
+    volumes:
+      - redis_data:/data
 
   db:
-    image: mysql:8.0.31
+    image: mysql:8.4
     restart: unless-stopped
     env_file:
       - .env
@@ -48,3 +54,4 @@ services:
 volumes:
   mysql_data:
   static_volume:
+  redis_data:

@@ -1,11 +1,10 @@
-version: '3.9'
 services:
   redis:
-    image: redis:alpine3.16
+    image: redis:7-alpine
     ports:
       - "6378:6379"
   db:
-    image: mysql:8.0.31
+    image: mysql:8.4
     env_file:
       - .env
     ports:
