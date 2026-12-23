@@ -1,44 +1,43 @@
 from django.core.cache import cache
 
-session = None
+current_job = None
 
 
-def init(request, processes=[]):
-    global session
-    if request.session.is_empty():
-        request.session.create()  # Create session cookie if it does not exist
-    session = request.session.session_key
-    if len(processes) > 0:
-        cache.set(__cacheKey(), {k: 0 for k in processes})
+def init(job_key, processes=None):
+    global current_job
+    current_job = job_key
+    if current_job and processes:
+        cache.set(__cacheKey(current_job), {k: 0 for k in processes}, timeout=300)
 
 
 def clearProcesses(processes=None):
-    global session
-    if session:
+    global current_job
+    if current_job:
         if processes:
-            progress = getProgress()
+            progress = getProgress(current_job)
             for process in processes:
                 if process in progress:
                     del progress[process]
             if len(progress) > 0:
-                cache.set(__cacheKey(), progress)
+                cache.set(__cacheKey(current_job), progress, timeout=300)
                 return
-        cache.delete(__cacheKey())
-        session = None
+        cache.delete(__cacheKey(current_job))
+        current_job = None
 
 
 def updateProgress(process, percent):
-    if session:
-        progress = getProgress()
+    if current_job:
+        progress = getProgress(current_job)
         progress[process] = percent
-        cache.set(__cacheKey(), progress)
+        cache.set(__cacheKey(current_job), progress, timeout=300)
 
 
-def getProgress():
-    if session:
-        return cache.get(__cacheKey(), {})
+def getProgress(job_key=None):
+    key = job_key or current_job
+    if key:
+        return cache.get(__cacheKey(key), {})
     return {}
 
 
-def __cacheKey():
-    return "progress-" + str(session)
+def __cacheKey(job_key):
+    return f"progress-{job_key}"

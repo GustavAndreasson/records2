@@ -30,6 +30,8 @@ const api = {
           ? "&masters=" + dataLists.masters.map(d => encodeURIComponent(d)).join(",")
           : "")
     ),
+  getSyncStatus: (jobType: string, target: string) =>
+    fetch(`/records/sync-status/${jobType}/${encodeURIComponent(target)}`),
   getProgress: async () => fetch("records/progress"),
   getRate: async (currency: string) => fetch("records/rate/" + currency),
 }

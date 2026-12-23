@@ -14,6 +14,8 @@ type Collection = {
 
 export type PaginatedCollection = {
   data: Collection
+  syncStatus?: "queued" | "running" | "done" | "error"
+  jobKey?: string
   pagination: Pagination
 }
 

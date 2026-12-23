@@ -23,9 +23,25 @@ def updateArtist(request, artist_id):
 def getArtistReleases(request, artist_id):
     artist = get_object_or_404(Artist, id=artist_id)
     if artist.collection_updated is None:
-        progress.init(request, ["discogs", "create"])
-        artistService.collectArtistReleases(artist)
-        progress.clearProcesses(["discogs", "create"])
+        job_key, _ = queueService.enqueue_job("artist_releases", artist.id)
+        return HttpResponse(
+            json.dumps(
+                {
+                    "data": {},
+                    "syncStatus": queueService.get_job_status(job_key) or "queued",
+                    "jobKey": job_key,
+                    "pagination": {
+                        "page": 1,
+                        "pagesize": int(request.GET.get("pagesize", 100)),
+                        "pagecount": 0,
+                        "nextpage": None,
+                        "previouspage": None,
+                    },
+                }
+            ),
+            content_type="application/json",
+            status=202,
+        )
     pagesize = int(request.GET.get("pagesize", 100))
     page = int(request.GET.get("page", 1))
     ras = RecordArtists.objects.filter(artist=artist).order_by("record__id")
@@ -52,10 +68,12 @@ def getArtistReleases(request, artist_id):
 
 def updateArtistReleases(request, artist_id):
     artist = get_object_or_404(Artist, id=artist_id)
-    progress.init(request, ["discogs", "create"])
-    artistService.collectArtistReleases(artist)
-    progress.clearProcesses(["create", "discogs"])
-    return HttpResponse(json.dumps({"status": "success"}))
+    job_key, queued = queueService.enqueue_job("artist_releases", artist.id)
+    return HttpResponse(
+        json.dumps({"status": "queued" if queued else "already_queued", "jobKey": job_key}),
+        content_type="application/json",
+        status=202,
+    )
 
 
 def getArtistAutocomplete(request):

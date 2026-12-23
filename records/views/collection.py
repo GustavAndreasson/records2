@@ -5,17 +5,15 @@ import json
 
 from ..models import DiscogsUser, UserRecords
 import records.services.collection as collectionService
-from .. import progress
+from records.services import queue as queueService
 
 
 def getCollection(request, username):
     user, created = DiscogsUser.objects.get_or_create(username=username)
     if created:
-        progress.init(request, ["discogs", "create"])
         if not collectionService.updateCollection(user):
             DiscogsUser.objects.filter(username=username).delete()
             return HttpResponse("{}")
-        progress.clearProcesses(["discogs", "create"])
     pagesize = int(request.GET.get("pagesize", 100))
     page = int(request.GET.get("page", 1))
     urs = UserRecords.objects.filter(user=user)
@@ -42,8 +40,11 @@ def getCollection(request, username):
 
 
 def updateCollection(request, username):
-    progress.init(request, ["discogs", "create"])
     user = get_object_or_404(DiscogsUser, username=username)
-    collectionService.updateCollection(user)
-    progress.clearProcesses(["create", "discogs"])
-    return HttpResponse(json.dumps({"status": "success"}))
+    job_key, queued = queueService.enqueue_job("collection", user.username)
+    return HttpResponse(
+        json.dumps({"status": "queued" if queued else "already_queued", "jobKey": job_key}),
+        content_type="application/json",
+        status=202,
+    )
+

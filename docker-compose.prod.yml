@@ -51,6 +51,17 @@ services:
     depends_on:
       - web
 
+  worker:
+    build: .
+    command: python manage.py runupdateworker
+    env_file:
+      - .env
+    volumes:
+      - .:/app
+    depends_on:
+      - db
+      - redis
+
 volumes:
   mysql_data:
   static_volume:

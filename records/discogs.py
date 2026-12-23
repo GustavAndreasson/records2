@@ -332,7 +332,7 @@ def __readUri(uri: str) -> dict:
         queue = cache.get(ACCESS_QUEUE_CACHE_KEY, 0)
         if queue > len(accesses):
             wait = time_discogs_accesses + queue - len(accesses) + 1
-            logger.warning("Access queue length: " + queue)
+            logger.warning("Access queue length: " + str(queue))
         else:
             wait = max(time_discogs_accesses + 1 - (int(time.time()) - accesses[queue].timestamp), 0)
         cache.set(ACCESS_QUEUE_CACHE_KEY, queue + 1)

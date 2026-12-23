@@ -2,7 +2,7 @@ import React from "react"
 import { useTranslation } from "react-i18next"
 import { useIsMutating } from "@tanstack/react-query";
 import { useAppStore } from "Store"
-import { useCollectionQuery, useArtistCollectionQuery, useProgressQuery } from "Queries"
+import { useCollectionQuery, useArtistCollectionQuery, useSyncJobQuery } from "Queries"
 import "./Progress.scss"
 
 const Progress = () => {
@@ -10,6 +10,7 @@ const Progress = () => {
   const discogsUsername = useAppStore(state => state.discogsUsername)
   const activeArtist = useAppStore(state => state.activeArtist)
   const viewArtistCollection = useAppStore(state => state.viewArtistCollection)
+  const activeSyncJob = useAppStore(state => state.activeSyncJob)
   const storeProgress = useAppStore(state => state.progress)
   const storeStatus = useAppStore(state => state.status)
 
@@ -20,18 +21,20 @@ const Progress = () => {
   const isCollectionMutating = useIsMutating({ mutationKey: ["collection"]}) > 0
   const isArtistCollectionMutating = useIsMutating({ mutationKey: ["artistCollection"]}) > 0
 
+  const { data: syncData, isError: isSyncError } = useSyncJobQuery()
+
   const collectionFetching = viewArtistCollection
       ? isArtistFetching
       : isCollectionFetching
   const collectionMutating = viewArtistCollection
-      ? isArtistCollectionMutating
-      : isCollectionMutating
+      ? isArtistCollectionMutating || activeSyncJob?.type === "artist_releases"
+      : isCollectionMutating || activeSyncJob?.type === "collection"
 
-  const isError = viewArtistCollection ? isArtistError : isCollectionError
+  const isError = (viewArtistCollection ? isArtistError : isCollectionError) || isSyncError
 
-  const { data: progressData } = useProgressQuery(collectionMutating)
-
-  const progress = progressData && Object.keys(progressData).length > 0 ? progressData : storeProgress
+  const progress = syncData?.progress && Object.keys(syncData.progress).length > 0
+    ? syncData.progress
+    : storeProgress
   const status = isError
     ? t("progress.error")
     : (collectionFetching || collectionMutating)

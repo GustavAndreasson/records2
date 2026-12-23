@@ -3,12 +3,14 @@ services:
     image: redis:7-alpine
     ports:
       - "6378:6379"
+
   db:
     image: mysql:8.4
     env_file:
       - .env
     ports:
       - "3307:3306"
+
   web:
     build: .
     command: sh start.sh
@@ -22,6 +24,17 @@ services:
     links:
       - db
       - redis
+    depends_on:
+      - db
+      - redis
+
+  worker:
+    build: .
+    command: python manage.py runupdateworker
+    env_file:
+      - .env
+    volumes:
+      - .:/app
     depends_on:
       - db
       - redis

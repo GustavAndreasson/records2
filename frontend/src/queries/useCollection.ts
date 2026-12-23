@@ -49,7 +49,6 @@ export const useCollectionQuery = (username: string, options = {}) => {
 }
 
 export const useUpdateCollectionMutation = (username: string) => {
-  const queryClient = useQueryClient()
   return useMutation({
     mutationKey: ["collection", username],
     mutationFn: async () => {
@@ -59,8 +58,11 @@ export const useUpdateCollectionMutation = (username: string) => {
       }
       return response.json()
     },
-    onSuccess: (_) => {
-      queryClient.invalidateQueries({ queryKey: ["collection", username]})
+    onSuccess: (_data) => {
+      useAppStore.getState().setActiveSyncJob({
+        type: "collection",
+        target: username,
+      })
     },
   })
 }

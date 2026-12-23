@@ -25,5 +25,6 @@ urlpatterns = [
     path("artist/autocomplete", artist.getArtistAutocomplete, name="getArtistAutocomplete"),
     path("multidata", multidata.getMultipleData, name="getMultipleData"),
     path("progress", progress.getProgress, name="getProgress"),
+    re_path(r"^sync-status/(?P<job_type>[\w_]+)/(?P<target>[\w\.\-]+)$", progress.getSyncStatus, name="getSyncStatus"),
     re_path(r"^rate/(?P<currency>\w+)$", rates.getRate, name="getRate"),
 ]

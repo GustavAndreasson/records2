@@ -7,6 +7,11 @@ import Record, { Listen } from "Types/Record"
 import Artist from "Types/Artist"
 import Progress from "Types/Progress"
 
+export interface SyncJob {
+  type: "collection" | "artist_releases"
+  target: string
+}
+
 type DefaultState = {
   discogsUsername: string
   currency: string
@@ -22,6 +27,7 @@ type DefaultState = {
   popups: string
   recordsLoading: number[]
   collectionLoading: boolean
+  activeSyncJob: SyncJob | null
   progress: Progress
   status: string
 }
@@ -46,6 +52,7 @@ const defaultState: DefaultState = {
   popups: "",
   recordsLoading: [],
   collectionLoading: false,
+  activeSyncJob: null,
   progress: {},
   status: "",
 }
@@ -74,6 +81,7 @@ export type State = DefaultState & {
   addRecordLoading: (recordLoading: number) => void
   removeRecordLoading: (recordLoading: number) => void
   setCollectionLoading: (collectionLoading: boolean) => void
+  setActiveSyncJob: (activeSyncJob: SyncJob | null) => void
   setProgress: (progress: Progress) => void
   updateProgress: (progress: Progress) => void
   setStatus: (status: string) => void
@@ -145,6 +153,7 @@ export const useAppStore = create<State>()(
           recordsLoading: state.recordsLoading.filter((id) => id !== recordId),
         })),
       setCollectionLoading: (collectionLoading) => set({ collectionLoading }),
+      setActiveSyncJob: (activeSyncJob) => set({ activeSyncJob }),
       setProgress: (progress) => set({ progress }),
       updateProgress: (progress) =>
         set((state) => ({ progress: { ...state.progress, ...progress } })),

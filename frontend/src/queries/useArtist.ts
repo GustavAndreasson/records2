@@ -31,6 +31,15 @@ export const fetchArtistReleases = async (
       throw new Error(response.statusText)
     }
     json = await response.json()
+
+    if (json.syncStatus === "queued" || json.syncStatus === "running") {
+      useAppStore.getState().setActiveSyncJob({
+        type: "artist_releases",
+        target: String(artistId),
+      })
+      return null
+    }
+
     if (json.data) {
       collection = { ...collection, ...json.data }
 
@@ -89,7 +98,6 @@ export const useUpdateArtistMutation = (artistId: number | null) => {
 }
 
 export const useUpdateArtistCollectionMutation = (artistId: number | null) => {
-  const queryClient = useQueryClient()
   return useMutation({
     mutationKey: ["artistCollection", artistId],
     mutationFn: async () => {
@@ -102,8 +110,11 @@ export const useUpdateArtistCollectionMutation = (artistId: number | null) => {
       }
       return response.json()
     },
-    onSuccess: (_) => {
-      queryClient.invalidateQueries({ queryKey: ["artistCollection", artistId]})
+    onSuccess: (_data) => {
+      useAppStore.getState().setActiveSyncJob({
+        type: "artist_releases",
+        target: String(artistId),
+      })
     },
   })
 }
