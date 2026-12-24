@@ -8,8 +8,8 @@ from django_redis import get_redis_connection
 
 from records import progress
 from records.models import Artist, DiscogsUser
-from records.services import artist as artistService
-from records.services import collection as collectionService
+from records.services import artist as artist_service
+from records.services import collection as collection_service
 from records.services.queue import (
     PENDING_KEY,
     QUEUE_KEY,
@@ -53,11 +53,11 @@ class Command(BaseCommand):
             try:
                 if job_type == "collection":
                     user = DiscogsUser.objects.get(username=target)
-                    ok = collectionService.updateCollection(user)
+                    ok = collection_service.update_collection(user)
                     set_job_status(job_key, "done" if ok else "error")
                 elif job_type == "artist_releases":
                     artist = Artist.objects.get(id=int(target))
-                    ok = artistService.collectArtistReleases(artist)
+                    ok = artist_service.collect_artist_releases(artist)
                     set_job_status(job_key, "done" if ok else "error")
                 else:
                     logger.warning("Unknown sync job type: %s", job_type)
@@ -66,6 +66,6 @@ class Command(BaseCommand):
                 logger.exception("Sync job failed: %s", job_key)
                 set_job_status(job_key, "error")
             finally:
-                progress.clearProcesses(["create", "discogs"])
+                progress.clear_processes(["create", "discogs"])
                 conn.srem(PENDING_KEY, job_key)
                 close_old_connections()

@@ -3,23 +3,23 @@ from datetime import date
 from ..models import Artist, ArtistMembers
 from .. import discogs
 from .. import progress
-import records.services.record as recordService
+import records.services.record as record_service
 import logging
 
 logger = logging.getLogger(__name__)
 
 
-def createArtist(id: int, name: str) -> Artist:
+def create_artist(id: int, name: str) -> Artist:
     artist, created = Artist.objects.get_or_create(id=id, defaults={"name": name})
     if created:
         logger.info("Created artist " + artist.name + " (" + str(artist.id) + ")")
     return artist
 
 
-def updateArtist(artist: Artist) -> bool:
+def update_artist(artist: Artist) -> bool:
     logger.info("Updating artist " + artist.name + " (" + str(artist.id) + ")")
     try:
-        artist_data = discogs.getArtist(artist.id)
+        artist_data = discogs.get_artist(artist.id)
         artist.description = artist_data.profile
         if artist_data.images:
             artist.image = artist_data.images[0].resource_url
@@ -50,10 +50,10 @@ def updateArtist(artist: Artist) -> bool:
     return True
 
 
-def collectArtistReleases(artist: Artist) -> bool:
+def collect_artist_releases(artist: Artist) -> bool:
     logger.info("Collecting releases for artist " + artist.name + " (" + str(artist.id) + ")")
     try:
-        artist_releases = discogs.getArtistReleases(artist.id)
+        artist_releases = discogs.get_artist_releases(artist.id)
         artist_main_releases = [
             release for release in artist_releases if release.role == "Main" and release.type == "master"
         ]
@@ -61,15 +61,15 @@ def collectArtistReleases(artist: Artist) -> bool:
         nr = 0
         for release_data in artist_main_releases:
             try:
-                recordService.createRecordFromArtistRelease(release_data, artist)
+                record_service.create_record_from_artist_release(release_data, artist)
             except DatabaseError as de:
                 logger.error(
                     "Could not create record " + release_data.title + " (" + str(release_data.id) + ")\n" + str(de)
                 )
             nr = nr + 1
             if nr % 10 == 0:
-                progress.updateProgress("create", int((nr * 100) / tot))
-        progress.updateProgress("create", 100)
+                progress.update_progress("create", int((nr * 100) / tot))
+        progress.update_progress("create", 100)
     except discogs.DiscogsError as de:
         logger.info("Did not find releases for " + artist.name + " on discogs\n" + str(de))
         return False
@@ -78,7 +78,7 @@ def collectArtistReleases(artist: Artist) -> bool:
     return True
 
 
-def getArtists(artist_list: list[str]) -> dict[str, Artist]:
+def get_artists(artist_list: list[str]) -> dict[str, Artist]:
     artists: dict[str, Artist] = {}
     for artist_identifier in artist_list:
         try:

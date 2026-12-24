@@ -1,23 +1,23 @@
 from django.http import HttpResponse
 
 from urllib.parse import unquote
-from records.services.discogs_data import (getReleases, getMasters, getArtists, getLabels)
+from records.services.discogs_data import (get_releases, get_masters, get_artists, get_labels)
 import json
 
 
-def getMultipleData(request):
+def get_multiple_data(request):
     artist_list_str = unquote(request.GET.get("artists", ""))
     artist_list = artist_list_str.split(",") if len(artist_list_str) > 0 else []
-    artists = getArtists(artist_list)
+    artists = get_artists(artist_list)
     label_list_str = unquote(request.GET.get("labels", ""))
     label_list = label_list_str.split(",") if len(label_list_str) > 0 else []
-    labels = getLabels(label_list)
+    labels = get_labels(label_list)
     release_list_str = unquote(request.GET.get("releases", ""))
     release_list = release_list_str.split(",") if len(release_list_str) > 0 else []
-    releases = getReleases(release_list)
+    releases = get_releases(release_list)
     master_list_str = unquote(request.GET.get("masters", ""))
     master_list = master_list_str.split(",") if len(master_list_str) > 0 else []
-    masters = getMasters(master_list)
+    masters = get_masters(master_list)
     return HttpResponse(
         json.dumps(
             {

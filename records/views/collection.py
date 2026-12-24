@@ -4,14 +4,14 @@ from django.core.paginator import Paginator
 import json
 
 from ..models import DiscogsUser, UserRecords
-import records.services.collection as collectionService
-from records.services import queue as queueService
+import records.services.collection as collection_service
+from records.services import queue as queue_service
 
 
-def getCollection(request, username):
+def get_collection(request, username):
     user, created = DiscogsUser.objects.get_or_create(username=username)
     if created:
-        if not collectionService.updateCollection(user):
+        if not collection_service.update_collection(user):
             DiscogsUser.objects.filter(username=username).delete()
             return HttpResponse("{}")
     pagesize = int(request.GET.get("pagesize", 100))
@@ -39,9 +39,9 @@ def getCollection(request, username):
     )
 
 
-def updateCollection(request, username):
+def update_collection(request, username):
     user = get_object_or_404(DiscogsUser, username=username)
-    job_key, queued = queueService.enqueue_job("collection", user.username)
+    job_key, queued = queue_service.enqueue_job("collection", user.username)
     return HttpResponse(
         json.dumps({"status": "queued" if queued else "already_queued", "jobKey": job_key}),
         content_type="application/json",

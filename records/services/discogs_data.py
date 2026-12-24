@@ -15,17 +15,17 @@ def __getData(id_list: list[str], DiscogsModel: type[models.Model]) -> dict[str,
     return entities
 
 
-def getReleases(release_list: list[str]) -> dict[str, DiscogsRelease]:
+def get_releases(release_list: list[str]) -> dict[str, DiscogsRelease]:
     return __getData(release_list, DiscogsRelease)
 
 
-def getMasters(master_list: list[str]) -> dict[str, DiscogsMaster]:
+def get_masters(master_list: list[str]) -> dict[str, DiscogsMaster]:
     return __getData(master_list, DiscogsMaster)
 
 
-def getArtists(artist_list: list[str]) -> dict[str, DiscogsArtist]:
+def get_artists(artist_list: list[str]) -> dict[str, DiscogsArtist]:
     return __getData(artist_list, DiscogsArtist)
 
 
-def getLabels(label_list: list[str]) -> dict[str, DiscogsLabel]:
+def get_labels(label_list: list[str]) -> dict[str, DiscogsLabel]:
     return __getData(label_list, DiscogsLabel)

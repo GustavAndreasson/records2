@@ -27,8 +27,8 @@ class SpotifyError(Exception):
         return str(self.code) + ":" + self.message
 
 
-def getAlbum(artist: str, album: str) -> dict | None:
-    auth = "Bearer " + __getToken()
+def get_album(artist: str, album: str) -> dict | None:
+    auth = "Bearer " + __get_token()
     headers = {"Authorization": auth}
     query = "album:" + quote(album) + "%20artist:" + quote(artist) + "&type=album"
     try:
@@ -46,22 +46,22 @@ def getAlbum(artist: str, album: str) -> dict | None:
     return albums["items"][0]
 
 
-def getAlbumId(artist: str, album: str) -> str | None:
-    album_data = getAlbum(artist, album)
+def get_album_id(artist: str, album: str) -> str | None:
+    album_data = get_album(artist, album)
     if not album_data:
         return None
     return album_data["id"]
 
 
-def __getToken() -> str:
+def __get_token() -> str:
     token_info = cache.get(TOKEN_KEY)
     if not token_info or time.time() > token_info[1]:
-        token_info = __renewToken()
+        token_info = __renew_token()
         logger.debug("Renewed Spotify token, expires " + time.asctime(time.localtime(token_info[1])))
     return token_info[0]
 
 
-def __renewToken() -> tuple[str, float]:
+def __renew_token() -> tuple[str, float]:
     auth = base64.b64encode(bytes(str(config("SPOTIFY_ID")) + ":" + str(config("SPOTIFY_SECRET")), "utf-8"))
     headers = {"Authorization": "Basic " + auth.decode(), "Content-Type": "application/x-www-form-urlencoded"}
     data = {"grant_type": "client_credentials"}

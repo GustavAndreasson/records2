@@ -1,6 +1,6 @@
 from django.core.management.base import BaseCommand
 from records.models import Record
-from records.services.record import downloadCover, updateRecord
+from records.services.record import download_cover, update_record
 from requests.exceptions import RequestException, HTTPError
 
 
@@ -15,7 +15,7 @@ class Command(BaseCommand):
         for record in records:
             self.stdout.write("Downloading cover for record " + record.name)
             try:
-                if downloadCover(record):
+                if download_cover(record):
                     record.save()
             except HTTPError as e:
                 if e.response and e.response.status_code == 429:
@@ -25,7 +25,7 @@ class Command(BaseCommand):
                     self.stdout.write(
                         "Cover file for record " + record.name + " is missing on discogs. Updating record.\n"
                     )
-                    updateRecord(record)
+                    update_record(record)
                     continue
                 else:
                     self.stdout.write("Error downloading cover for record " + record.name + "\n" + str(e))

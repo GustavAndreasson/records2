@@ -19,14 +19,14 @@ from ..models import (
 from ..discogs_models import DiscogsRelease
 from .. import discogs
 from .. import spotify
-import records.services.artist as artistService
+import records.services.artist as artist_service
 import logging
 import re
 
 logger = logging.getLogger(__name__)
 
 
-def createRecordFromArtistRelease(release: discogs.ArtistRelease, artist: Artist) -> Record:
+def create_record_from_artist_release(release: discogs.ArtistRelease, artist: Artist) -> Record:
     release_id = release.main_release or release.id
     master_id = release.id if release.type == "master" else release.id + 990000000
     existing_release = Record.objects.filter(master=master_id).first()
@@ -48,7 +48,7 @@ def createRecordFromArtistRelease(release: discogs.ArtistRelease, artist: Artist
     return record
 
 
-def createRecordFromBasicInformation(release: discogs.BasicInformation) -> Record:
+def create_record_from_basic_information(release: discogs.BasicInformation) -> Record:
     record, created = Record.objects.get_or_create(
         id=release.id,
         defaults={
@@ -63,14 +63,14 @@ def createRecordFromBasicInformation(release: discogs.BasicInformation) -> Recor
         logger.info("Created record " + record.name + " (" + str(record.id) + ")")
         position = 0
         for r_artist in release.artists or []:
-            new_artist = artistService.createArtist(r_artist.id, r_artist.name)
+            new_artist = artist_service.create_artist(r_artist.id, r_artist.name)
             delimiter = r_artist.join
             anv = r_artist.anv
             RecordArtists.objects.create(
                 record=record, artist=new_artist, delimiter=delimiter, anv=anv, position=position
             )
             position += 1
-        r_formats = __getFormats(release.formats or [])
+        r_formats = __get_formats(release.formats or [])
         for r_format in r_formats:
             format, created = Format.objects.get_or_create(name=r_format.get("name"))
             if created:
@@ -85,7 +85,7 @@ def createRecordFromBasicInformation(release: discogs.BasicInformation) -> Recor
     return record
 
 
-def __updateRecordFromDiscogsData(record: Record) -> bool:
+def __update_record_from_discogs_data(record: Record) -> bool:
     try:
         discogs_release = DiscogsRelease.objects.get(id=record.id)
         
@@ -94,36 +94,36 @@ def __updateRecordFromDiscogsData(record: Record) -> bool:
     return True
 
 
-def updateRecord(record: Record) -> bool:
+def update_record(record: Record) -> bool:
     logger.info("Updating record " + record.name + " (" + str(record.id) + ")")
     try:
-        release_data = discogs.getRelease(record.id)
-        __updateWithMasterData(record, release_data)
+        release_data = discogs.get_release(record.id)
+        __update_with_master_data(record, release_data)
         record.master = release_data.master_id
-        __updateArtists(record, release_data.artists or [])
+        __update_artists(record, release_data.artists or [])
         record.track_set.all().delete()  # type: ignore
         if release_data.tracklist:
             for track_data in release_data.tracklist:
-                __createTrack(record, track_data)
+                __create_track(record, track_data)
         if release_data.images:
             old_cover = record.cover
             record.cover = release_data.images[0].uri
             record.thumbnail = release_data.images[0].uri150
             if old_cover != record.cover:
                 try:
-                    downloadCover(record)
+                    download_cover(record)
                 except requests.exceptions.RequestException as e:
                     logger.error(
                         "Error when downloading cover art for " + record.name + " (" + str(record.id) + ")\n" + str(e)
                     )
-        __updateListens(record, release_data.videos or [])
+        __update_listens(record, release_data.videos or [])
         record.release_year = release_data.year
         if not record.year and release_data.year:
             record.year = release_data.year
         record.release_country = release_data.country
         if release_data.formats:
             RecordFormats.objects.filter(record=record).delete()
-            r_formats = __getFormats(release_data.formats)
+            r_formats = __get_formats(release_data.formats)
             for r_format in r_formats:
                 format, created = Format.objects.get_or_create(name=r_format.get("name"))
                 if created:
@@ -151,10 +151,10 @@ def updateRecord(record: Record) -> bool:
     return True
 
 
-def __updateWithMasterData(record: Record, release_data: discogs.Release) -> None:
+def __update_with_master_data(record: Record, release_data: discogs.Release) -> None:
     if release_data.master_id:
         try:
-            master_data = discogs.getMaster(release_data.master_id)
+            master_data = discogs.get_master(release_data.master_id)
             if master_data.year:
                 record.year = master_data.year
             if not release_data.images:
@@ -176,23 +176,23 @@ def __updateWithMasterData(record: Record, release_data: discogs.Release) -> Non
         release_data.master_id = int(release_data.id or 0) + 990000000
 
 
-def __updateArtists(record: Record, artists: list[discogs.ReleaseArtist]) -> None:
+def __update_artists(record: Record, artists: list[discogs.ReleaseArtist]) -> None:
     RecordArtists.objects.filter(record=record).delete()
     position = 0
     for r_artist in artists:
-        artist = artistService.createArtist(r_artist.id, r_artist.name)
+        artist = artist_service.create_artist(r_artist.id, r_artist.name)
         RecordArtists.objects.create(
             record=record, artist=artist, delimiter=r_artist.join, anv=r_artist.anv, position=position
         )
         position += 1
 
 
-def __updateListens(record: Record, videos: list[discogs.Video]) -> None:
+def __update_listens(record: Record, videos: list[discogs.Video]) -> None:
     try:
         spotify_listen = Listen.objects.get(name="spotify")
         if RecordListens.objects.filter(record=record, listen=spotify_listen).count() == 0:
             try:
-                spotify_id = spotify.getAlbumId(record.get_artist(), record.name)
+                spotify_id = spotify.get_album_id(record.get_artist(), record.name)
                 if spotify_id:
                     RecordListens.objects.create(record=record, listen=spotify_listen, listen_key=spotify_id)
             except spotify.SpotifyError as se:
@@ -219,7 +219,7 @@ def __updateListens(record: Record, videos: list[discogs.Video]) -> None:
             logger.error("Youtube listen does not exist")
 
 
-def __getFormats(format_data: list[discogs.Format]) -> list[dict]:
+def __get_formats(format_data: list[discogs.Format]) -> list[dict]:
     if not format_data:
         return []
     formats_dup = []
@@ -238,17 +238,17 @@ def __getFormats(format_data: list[discogs.Format]) -> list[dict]:
     return formats
 
 
-def __createTrack(record: Record, track_data: discogs.TracklistItem):
+def __create_track(record: Record, track_data: discogs.TracklistItem):
     track = Track.objects.create(position=track_data.position, name=track_data.title, record=record)
     if track_data.artists:
         position = 0
         for t_artist in track_data.artists or []:
-            artist = artistService.createArtist(t_artist.id, t_artist.name)
+            artist = artist_service.create_artist(t_artist.id, t_artist.name)
             TrackArtists.objects.create(track=track, artist=artist, delimiter=t_artist.join, position=position)
             position += 1
 
 
-def downloadCover(record: Record) -> bool:
+def download_cover(record: Record) -> bool:
     if not record.cover:
         return False
     if record.cover[-10:] == "spacer.gif":
@@ -266,7 +266,7 @@ def downloadCover(record: Record) -> bool:
     return False
 
 
-def getReleases(release_list: list[str]) -> dict[str, Record]:
+def get_releases(release_list: list[str]) -> dict[str, Record]:
     releases = {}
     for release_id in release_list:
         try:
@@ -276,7 +276,7 @@ def getReleases(release_list: list[str]) -> dict[str, Record]:
     return releases
 
 
-def getMasters(master_list: list[str]) -> dict[str, Record]:
+def get_masters(master_list: list[str]) -> dict[str, Record]:
     masters = {}
     for master_id in master_list:
         try:

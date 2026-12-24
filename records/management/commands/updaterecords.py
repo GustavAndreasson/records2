@@ -1,6 +1,6 @@
 from django.core.management.base import BaseCommand
 from records.models import Record
-from records.services.record import updateRecord
+from records.services.record import update_record
 
 
 class Command(BaseCommand):
@@ -13,4 +13,4 @@ class Command(BaseCommand):
         records = Record.objects.filter(updated__isnull=True)[: options["limit"]]
         for record in records:
             self.stdout.write("Updating record " + record.name)
-            updateRecord(record)
+            update_record(record)

@@ -12,8 +12,8 @@ from records.models import (
     ArtistMembers,
     DiscogsUser,
 )
-from records.services.record import updateRecord
-from records.services.artist import updateArtist
+from records.services.record import update_record
+from records.services.artist import update_artist
 from django.core.cache import cache
 
 # Register your models here.
@@ -56,7 +56,7 @@ def reset_updated(modeladmin, request, queryset):
 
 def update_record(modeladmin, request, queryset):
     for record in queryset:
-        updateRecord(record)
+        update_record(record)
 
 
 def clear_cache_item(modeladmin, request, queryset):
@@ -91,7 +91,7 @@ class RecordAdmin(admin.ModelAdmin):
 
 def update_artist(modeladmin, request, queryset):
     for artist in queryset:
-        updateArtist(artist)
+        update_artist(artist)
 
 
 class MembersInline(admin.TabularInline):

@@ -5,30 +5,30 @@ from urllib.parse import unquote
 import json
 
 from ..models import Artist, RecordArtists
-import records.services.artist as artistService
+import records.services.artist as artist_service
 from .. import progress
 
 
-def getArtist(request, artist_id):
+def get_artist(request, artist_id):
     artist = get_object_or_404(Artist, id=artist_id)
     return HttpResponse(json.dumps(artist.to_dict()))
 
 
-def updateArtist(request, artist_id):
+def update_artist(request, artist_id):
     artist = get_object_or_404(Artist, id=artist_id)
-    artistService.updateArtist(artist)
+    artist_service.update_artist(artist)
     return HttpResponse(json.dumps(artist.to_dict()))
 
 
-def getArtistReleases(request, artist_id):
+def get_artist_releases(request, artist_id):
     artist = get_object_or_404(Artist, id=artist_id)
     if artist.collection_updated is None:
-        job_key, _ = queueService.enqueue_job("artist_releases", artist.id)
+        job_key, _ = queue_service.enqueue_job("artist_releases", artist.id)
         return HttpResponse(
             json.dumps(
                 {
                     "data": {},
-                    "syncStatus": queueService.get_job_status(job_key) or "queued",
+                    "syncStatus": queue_service.get_job_status(job_key) or "queued",
                     "jobKey": job_key,
                     "pagination": {
                         "page": 1,
@@ -66,9 +66,9 @@ def getArtistReleases(request, artist_id):
     )
 
 
-def updateArtistReleases(request, artist_id):
+def update_artist_releases(request, artist_id):
     artist = get_object_or_404(Artist, id=artist_id)
-    job_key, queued = queueService.enqueue_job("artist_releases", artist.id)
+    job_key, queued = queue_service.enqueue_job("artist_releases", artist.id)
     return HttpResponse(
         json.dumps({"status": "queued" if queued else "already_queued", "jobKey": job_key}),
         content_type="application/json",
@@ -76,7 +76,7 @@ def updateArtistReleases(request, artist_id):
     )
 
 
-def getArtistAutocomplete(request):
+def get_artist_autocomplete(request):
     artist_start = unquote(request.GET.get("q", ""))
     list_length = int(unquote(request.GET.get("l", "5")))
     if len(artist_start) < 2:

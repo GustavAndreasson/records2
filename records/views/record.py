@@ -3,22 +3,22 @@ from django.http import HttpResponse, Http404
 import json
 
 from ..models import Record, Listen, RecordListens
-import records.services.record as recordService
+import records.services.record as record_service
 
 
-def getRecord(request, record_id):
+def get_record(request, record_id):
     record = get_object_or_404(Record, id=record_id)
     return HttpResponse(json.dumps(record.to_dict()))
 
 
-def updateRecord(request, record_id):
+def update_record(request, record_id):
     record = get_object_or_404(Record, id=record_id)
-    if not recordService.updateRecord(record):
+    if not record_service.update_record(record):
         raise Http404
     return HttpResponse(json.dumps(record.to_dict()))
 
 
-def setRecordListen(request, record_id, listen_name, listen_key):
+def set_record_listen(request, record_id, listen_name, listen_key):
     record = get_object_or_404(Record, id=record_id)
     listen = get_object_or_404(Listen, name=listen_name)
     RecordListens.objects.create(record=record, listen=listen, listen_key=listen_key)

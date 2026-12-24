@@ -238,52 +238,52 @@ class DiscogsError(Exception):
         return str(self.code) + ":" + self.message
 
 
-def getCollection(user_name: str) -> list[CollectionRelease]:
-    return __getPaginatedCollection("users/" + user_name + "/collection/folders/0/releases", CollectionRelease)
+def get_collection(user_name: str) -> list[CollectionRelease]:
+    return __get_paginated_collection("users/" + user_name + "/collection/folders/0/releases", CollectionRelease)
 
 
-def getRelease(release_id: int) -> Release:
+def get_release(release_id: int) -> Release:
     try:
-        response = __readUri("releases/" + str(release_id))
+        response = __read_uri("releases/" + str(release_id))
         return Release.model_validate(response)
     except ValidationError as ve:
         raise DiscogsError(2, ve.json())
 
 
-def getMaster(master_id: int) -> Master:
+def get_master(master_id: int) -> Master:
     try:
-        response = __readUri("masters/" + str(master_id))
+        response = __read_uri("masters/" + str(master_id))
         return Master.model_validate(response)
     except ValidationError as ve:
         raise DiscogsError(2, ve.json())
 
 
-def getArtist(artist_id: int) -> FullArtist:
+def get_artist(artist_id: int) -> FullArtist:
     try:
-        response = __readUri("artists/" + str(artist_id))
+        response = __read_uri("artists/" + str(artist_id))
         return FullArtist.model_validate(response)
     except ValidationError as ve:
         raise DiscogsError(2, ve.json())
 
 
-def getArtistReleases(artist_id: int, check_main=True) -> list[ArtistRelease]:
-    return __getPaginatedCollection("artists/" + str(artist_id) + "/releases", ArtistRelease, check_main)
+def get_artist_releases(artist_id: int, check_main=True) -> list[ArtistRelease]:
+    return __get_paginated_collection("artists/" + str(artist_id) + "/releases", ArtistRelease, check_main)
 
 
 T = TypeVar("T", ArtistRelease, CollectionRelease)
 
 
-def __getPaginatedCollection(uri: str, collection_type: type[T], check_main=False) -> list[T]:
+def __get_paginated_collection(uri: str, collection_type: type[T], check_main=False) -> list[T]:
     page = 0
     page_size = 25
     pages = 100
     collection: list[collection_type] = []
-    progress.updateProgress("discogs", 0)
+    progress.update_progress("discogs", 0)
     try:
         while True:
-            progress.updateProgress("discogs", int((page * 100) / pages))
+            progress.update_progress("discogs", int((page * 100) / pages))
             page = page + 1
-            response = __readUri(uri + "?per_page=" + str(page_size) + "&page=" + str(page))
+            response = __read_uri(uri + "?per_page=" + str(page_size) + "&page=" + str(page))
             try:
                 pagination = Pagination.model_validate(response.get("pagination"))
                 if pagination.items == 0:
@@ -321,11 +321,11 @@ def __getPaginatedCollection(uri: str, collection_type: type[T], check_main=Fals
         logger.error("Not expected collection response from Discogs:\n" + str(de))
         if page != pages:
             raise
-    progress.updateProgress("discogs", 100)
+    progress.update_progress("discogs", 100)
     return collection
 
 
-def __readUri(uri: str) -> dict:
+def __read_uri(uri: str) -> dict:
     global max_discogs_accesses
     accesses = DiscogsAccess.objects.filter(timestamp__gt=int(time.time()) - time_discogs_accesses - 1)
     if len(accesses) >= max_discogs_accesses - 1:
@@ -381,7 +381,7 @@ def __readUri(uri: str) -> dict:
             + " seconds"
         )
         time.sleep(time_discogs_accesses)
-        return __readUri(uri)
+        return __read_uri(uri)
     elif r.status_code != 200:
         message = "Error calling " + url
         if data.get("error"):
