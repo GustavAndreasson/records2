@@ -2,7 +2,7 @@ from django.db import models
 from ..discogs_models import (DiscogsRelease, DiscogsMaster, DiscogsArtist, DiscogsLabel)
 
 
-def __getData(id_list: list[str], DiscogsModel: type[models.Model]) -> dict[str, models.Model]:
+def __get_data(id_list: list[str], DiscogsModel: type[models.Model]) -> dict[str, models.Model]:
     entities = {}
     for entity_id in id_list:
         try:
@@ -16,16 +16,16 @@ def __getData(id_list: list[str], DiscogsModel: type[models.Model]) -> dict[str,
 
 
 def get_releases(release_list: list[str]) -> dict[str, DiscogsRelease]:
-    return __getData(release_list, DiscogsRelease)
+    return __get_data(release_list, DiscogsRelease)
 
 
 def get_masters(master_list: list[str]) -> dict[str, DiscogsMaster]:
-    return __getData(master_list, DiscogsMaster)
+    return __get_data(master_list, DiscogsMaster)
 
 
 def get_artists(artist_list: list[str]) -> dict[str, DiscogsArtist]:
-    return __getData(artist_list, DiscogsArtist)
+    return __get_data(artist_list, DiscogsArtist)
 
 
 def get_labels(label_list: list[str]) -> dict[str, DiscogsLabel]:
-    return __getData(label_list, DiscogsLabel)
+    return __get_data(label_list, DiscogsLabel)

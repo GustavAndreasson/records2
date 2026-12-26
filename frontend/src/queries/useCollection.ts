@@ -20,6 +20,15 @@ export const fetchCollection = async (
       throw new Error(response.statusText)
     }
     json = await response.json()
+
+    if (json.syncStatus === "queued" || json.syncStatus === "running") {
+      useAppStore.getState().setActiveSyncJob({
+        type: "collection",
+        target: username,
+      })
+      return null
+    }
+
     if (json.data) {
       collection = { ...collection, ...json.data }
 

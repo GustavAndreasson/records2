@@ -1,9 +1,10 @@
 from django.shortcuts import get_object_or_404
-from django.http import HttpResponse
+from django.http import HttpResponse, HttpResponseNotFound
 from django.core.paginator import Paginator
 import json
 
 from ..models import DiscogsUser, UserRecords
+from .. import discogs
 import records.services.collection as collection_service
 from records.services import queue as queue_service
 
@@ -11,9 +12,29 @@ from records.services import queue as queue_service
 def get_collection(request, username):
     user, created = DiscogsUser.objects.get_or_create(username=username)
     if created:
-        if not collection_service.update_collection(user):
+        if not discogs.is_collection_available(username):
             DiscogsUser.objects.filter(username=username).delete()
-            return HttpResponse("{}")
+            return HttpResponseNotFound()
+        else:
+            job_key, _ = queue_service.enqueue_job("collection", user.username)
+            return HttpResponse(
+                json.dumps(
+                    {
+                        "data": {},
+                        "syncStatus": queue_service.get_job_status(job_key) or "queued",
+                        "jobKey": job_key,
+                        "pagination": {
+                            "page": 1,
+                            "pagesize": int(request.GET.get("pagesize", 100)),
+                            "pagecount": 0,
+                            "nextpage": None,
+                            "previouspage": None,
+                        },
+                    }
+                ),
+                content_type="application/json",
+                status=202,
+            )
     pagesize = int(request.GET.get("pagesize", 100))
     page = int(request.GET.get("page", 1))
     urs = UserRecords.objects.filter(user=user)

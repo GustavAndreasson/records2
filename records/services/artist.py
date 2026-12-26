@@ -45,7 +45,7 @@ def update_artist(artist: Artist) -> bool:
         logger.info("Did not find artist " + artist.name + " (" + str(artist.id) + ") on discogs\n" + str(de))
         return False
     except DatabaseError as de:
-        logger.error("Could not update artist " + artist.name + " (" + str(artist.id) + ")\n" + str(de))
+        logger.exception("Could not update artist " + artist.name + " (" + str(artist.id) + ")\n" + str(de))
         return False
     return True
 
@@ -63,7 +63,7 @@ def collect_artist_releases(artist: Artist) -> bool:
             try:
                 record_service.create_record_from_artist_release(release_data, artist)
             except DatabaseError as de:
-                logger.error(
+                logger.exception(
                     "Could not create record " + release_data.title + " (" + str(release_data.id) + ")\n" + str(de)
                 )
             nr = nr + 1

@@ -27,7 +27,7 @@ def update_collection(user: DiscogsUser) -> bool:
                         "Added record " + record.name + " (" + str(record.id) + ") to collection for " + user.username
                     )
                 except DatabaseError as de:
-                    logger.error(
+                    logger.exception(
                         "Could not create record "
                         + basic_information.title
                         + " ("

@@ -17,7 +17,7 @@ from records.services.queue import (
     set_job_status,
 )
 
-logger = logging.getLogger("records")
+logger = logging.getLogger(__name__)
 
 
 class Command(BaseCommand):

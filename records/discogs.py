@@ -238,6 +238,16 @@ class DiscogsError(Exception):
         return str(self.code) + ":" + self.message
 
 
+def is_collection_available(user_name: str) -> bool:
+    try:
+        folders = __read_uri("users/" + user_name + "/collection/folders")
+        if len(folders) > 0:
+            return True
+    except DiscogsError as de:
+        logger.exception(de)
+    return False
+
+
 def get_collection(user_name: str) -> list[CollectionRelease]:
     return __get_paginated_collection("users/" + user_name + "/collection/folders/0/releases", CollectionRelease)
 
@@ -318,7 +328,7 @@ def __get_paginated_collection(uri: str, collection_type: type[T], check_main=Fa
                     + str(ve.json()),
                 )
     except DiscogsError as de:
-        logger.error("Not expected collection response from Discogs:\n" + str(de))
+        logger.exception("Not expected collection response from Discogs:\n" + str(de))
         if page != pages:
             raise
     progress.update_progress("discogs", 100)

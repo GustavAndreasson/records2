@@ -113,7 +113,7 @@ def update_record(record: Record) -> bool:
                 try:
                     download_cover(record)
                 except requests.exceptions.RequestException as e:
-                    logger.error(
+                    logger.exception(
                         "Error when downloading cover art for " + record.name + " (" + str(record.id) + ")\n" + str(e)
                     )
         __update_listens(record, release_data.videos or [])
@@ -146,7 +146,7 @@ def update_record(record: Record) -> bool:
         logger.info("Did not find record " + record.name + " (" + str(record.id) + ") on discogs\n" + str(de))
         return False
     except DatabaseError as de:
-        logger.error("Could not update record " + record.name + " (" + str(record.id) + ")\n" + str(de))
+        logger.exception("Could not update record " + record.name + " (" + str(record.id) + ")\n" + str(de))
         return False
     return True
 
@@ -157,12 +157,10 @@ def __update_with_master_data(record: Record, release_data: discogs.Release) -> 
             master_data = discogs.get_master(release_data.master_id)
             if master_data.year:
                 record.year = master_data.year
-            if not release_data.images:
-                if master_data.images:
-                    release_data.images = master_data.images
-            if not release_data.videos:
-                if master_data.videos:
-                    release_data.videos = master_data.videos
+            if not release_data.images and master_data.images:
+                release_data.images = master_data.images
+            if not release_data.videos and master_data.videos:
+                release_data.videos = master_data.videos
         except discogs.DiscogsError as de:
             logger.info(
                 "Did not find master for record "
@@ -196,7 +194,7 @@ def __update_listens(record: Record, videos: list[discogs.Video]) -> None:
                 if spotify_id:
                     RecordListens.objects.create(record=record, listen=spotify_listen, listen_key=spotify_id)
             except spotify.SpotifyError as se:
-                logger.error("Request to spotify failed:\n" + str(se))
+                logger.exception("Request to spotify failed:\n" + str(se))
     except Listen.DoesNotExist:
         logger.error("Spotify listen does not exist")
     if videos:
@@ -251,7 +249,7 @@ def __create_track(record: Record, track_data: discogs.TracklistItem):
 def download_cover(record: Record) -> bool:
     if not record.cover:
         return False
-    if record.cover[-10:] == "spacer.gif":
+    if record.cover.endswith("spacer.gif"):
         record.cover = None
         return True
     headers = {
