@@ -22,7 +22,11 @@ export const fetchArtistReleases = async (
   if (!artistId) return null
   let page:number | null = 1
   let json:PaginatedCollection
-  let collection: Collection = {}
+
+  const existing = queryClient?.getQueryData<Collection>(["artistCollection", artistId])
+  let collection: Collection = existing ? { ...existing } : {}
+  const fetchedIds = new Set<number>()
+
   if (onProgress) onProgress(0)
 
   do {
@@ -37,10 +41,11 @@ export const fetchArtistReleases = async (
         type: "artist_releases",
         target: String(artistId),
       })
-      return null
+      return existing ?? null
     }
 
     if (json.data) {
+      Object.keys(json.data).forEach(id => fetchedIds.add(Number(id)))
       collection = { ...collection, ...json.data }
 
       if (queryClient) {
@@ -51,6 +56,25 @@ export const fetchArtistReleases = async (
       onProgress(Math.round((page * 100) / json.pagination.pagecount))
     }
   } while ((page = json.pagination?.nextpage))
+
+  if (existing) {
+    let hasRemoved = false
+    const pruned: Collection = {}
+    for (const [id, record] of Object.entries(collection)) {
+      const idNum = Number(id)
+      if (fetchedIds.has(idNum)) {
+        pruned[idNum] = record
+      } else {
+        hasRemoved = true
+      }
+    }
+    if (hasRemoved) {
+      collection = pruned
+      if (queryClient) {
+        queryClient.setQueryData(["artistCollection", artistId], collection)
+      }
+    }
+  }
 
   return collection
 }

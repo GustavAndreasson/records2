@@ -11,7 +11,11 @@ export const fetchCollection = async (
   if (!username) return null
   let page: number | null = 1
   let json: PaginatedCollection
-  let collection: Collection = {}
+
+  const existing = queryClient?.getQueryData<Collection>(["collection", username])
+  let collection: Collection = existing ? { ...existing } : {}
+  const fetchedIds = new Set<number>()
+
   if (onProgress) onProgress(0)
 
   do {
@@ -26,10 +30,11 @@ export const fetchCollection = async (
         type: "collection",
         target: username,
       })
-      return null
+      return existing ?? null
     }
 
     if (json.data) {
+      Object.keys(json.data).forEach(id => fetchedIds.add(Number(id)))
       collection = { ...collection, ...json.data }
 
       if (queryClient) {
@@ -40,6 +45,25 @@ export const fetchCollection = async (
       onProgress(Math.round((page * 100) / json.pagination.pagecount))
     }
   } while ((page = json.pagination?.nextpage))
+
+  if (existing) {
+    let hasRemoved = false
+    const pruned: Collection = {}
+    for (const [id, record] of Object.entries(collection)) {
+      const idNum = Number(id)
+      if (fetchedIds.has(idNum)) {
+        pruned[idNum] = record
+      } else {
+        hasRemoved = true
+      }
+    }
+    if (hasRemoved) {
+      collection = pruned
+      if (queryClient) {
+        queryClient.setQueryData(["collection", username], collection)
+      }
+    }
+  }
 
   return collection
 }
