@@ -11,7 +11,7 @@ from records.services import queue as queue_service
 
 
 @require_POST
-def get_collection(request, username):
+def load_collection(request, username):
     payload = json.loads(request.body)
     user, created = DiscogsUser.objects.get_or_create(username=username)
     if created:

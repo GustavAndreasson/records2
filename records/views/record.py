@@ -22,7 +22,12 @@ def update_record(request, record_id):
 
 
 @require_POST
-def set_record_listen(request, record_id, listen_name, listen_key):
+def set_record_listen(request, record_id):
+    payload = json.loads(request.body)
+    listen_name = payload.get("listen_name")
+    listen_key = payload.get("listen_key")
+    if not listen_key:
+        raise Http404
     record = get_object_or_404(Record, id=record_id)
     listen = get_object_or_404(Listen, name=listen_name)
     RecordListens.objects.create(record=record, listen=listen, listen_key=listen_key)

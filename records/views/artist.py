@@ -24,7 +24,7 @@ def update_artist(request, artist_id):
 
 
 @require_POST
-def get_artist_releases(request, artist_id):
+def load_artist_releases(request, artist_id):
     payload = json.loads(request.body)
     artist = get_object_or_404(Artist, id=artist_id)
     if artist.collection_updated is None:
