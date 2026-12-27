@@ -1,17 +1,74 @@
 import { DataList } from "Types/MultiData"
 
+function getCookie(name: string) {
+  let cookieValue = null;
+  if (document.cookie && document.cookie !== '') {
+    const cookies = document.cookie.split(';');
+    for (let i = 0; i < cookies.length; i++) {
+      const cookie = cookies[i]?.trim();
+      // Does this cookie string begin with the name we want?
+      if (cookie && cookie.substring(0, name.length + 1) === (name + '=')) {
+        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+        break;
+      }
+    }
+  }
+  return cookieValue || "";
+}
+const csrftoken = getCookie('csrftoken');
+
 const api = {
   getCollection: async (discogsUsername: string, page: number) =>
-    fetch("records/collection/" + discogsUsername + "?pagesize=30&page=" + page),
+    fetch("records/collection/" + discogsUsername, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRFToken": csrftoken,
+      },
+      mode: 'same-origin',
+      body: JSON.stringify({ pagesize: 30, page: page }),
+    }),
   updateCollection: async (discogsUsername: string) =>
-    fetch("records/collection/" + discogsUsername + "/update"),
+    fetch("records/collection/" + discogsUsername + "/update", {
+      method: "POST",
+      headers: {
+        "X-CSRFToken": csrftoken,
+      },
+      mode: 'same-origin',
+    }),
   getRecord: async (recordId: number) => fetch("records/record/" + recordId),
-  updateRecord: async (recordId: number) => fetch("records/record/" + recordId + "/update"),
+  updateRecord: async (recordId: number) => fetch("records/record/" + recordId + "/update", {
+      method: "POST",
+      headers: {
+        "X-CSRFToken": csrftoken,
+      },
+      mode: 'same-origin',
+    }),
   getArtist: async (artistId: number) => fetch("records/artist/" + artistId),
   getArtistReleases: async (artistId: number, page: number) =>
-    fetch("records/artist/" + artistId + "/releases?pagesize=30&page=" + page),
-  updateArtist: async (artistId: number) => fetch("records/artist/" + artistId + "/update"),
-  updateArtistReleases: async (artistId: number) => fetch("records/artist/" + artistId + "/releases/update"),
+    fetch("records/artist/" + artistId + "/releases", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRFToken": csrftoken,
+      },
+      mode: 'same-origin',
+      body: JSON.stringify({ pagesize: 30, page: page }),
+    }),
+  updateArtist: async (artistId: number) => fetch("records/artist/" + artistId + "/update", {
+      method: "POST",
+      headers: {
+        "X-CSRFToken": csrftoken,
+      },
+      mode: 'same-origin',
+    }),
+  updateArtistReleases: async (artistId: number) => fetch("records/artist/" + artistId + "/releases/update", {
+      method: "POST",
+      headers: {
+        "X-CSRFToken": csrftoken,
+      },
+      mode: 'same-origin',
+    }),
   getArtistAutocomplete: async (artistStart: string, length: number) =>
     fetch("records/artist/autocomplete?q=" + encodeURIComponent(artistStart) + "&l=" + length),
   getMultipleData: async (dataLists: DataList) =>

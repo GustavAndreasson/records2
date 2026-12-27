@@ -1,5 +1,6 @@
 from django.shortcuts import get_object_or_404
 from django.http import HttpResponse
+from django.views.decorators.http import require_GET, require_POST
 from django.core.paginator import Paginator
 from urllib.parse import unquote
 import json
@@ -9,18 +10,22 @@ import records.services.artist as artist_service
 from .. import progress
 
 
+@require_GET
 def get_artist(request, artist_id):
     artist = get_object_or_404(Artist, id=artist_id)
     return HttpResponse(json.dumps(artist.to_dict()))
 
 
+@require_POST
 def update_artist(request, artist_id):
     artist = get_object_or_404(Artist, id=artist_id)
     artist_service.update_artist(artist)
     return HttpResponse(json.dumps(artist.to_dict()))
 
 
+@require_POST
 def get_artist_releases(request, artist_id):
+    payload = json.loads(request.body)
     artist = get_object_or_404(Artist, id=artist_id)
     if artist.collection_updated is None:
         job_key, _ = queue_service.enqueue_job("artist_releases", artist.id)
@@ -32,7 +37,7 @@ def get_artist_releases(request, artist_id):
                     "jobKey": job_key,
                     "pagination": {
                         "page": 1,
-                        "pagesize": int(request.GET.get("pagesize", 100)),
+                        "pagesize": int(payload.get("pagesize", 100)),
                         "pagecount": 0,
                         "nextpage": None,
                         "previouspage": None,
@@ -42,8 +47,8 @@ def get_artist_releases(request, artist_id):
             content_type="application/json",
             status=202,
         )
-    pagesize = int(request.GET.get("pagesize", 100))
-    page = int(request.GET.get("page", 1))
+    pagesize = int(payload.get("pagesize", 100))
+    page = int(payload.get("page", 1))
     ras = RecordArtists.objects.filter(artist=artist).order_by("record__id")
     records_paginator = Paginator(ras, pagesize)
     records_page = records_paginator.get_page(page)
@@ -66,6 +71,7 @@ def get_artist_releases(request, artist_id):
     )
 
 
+@require_POST
 def update_artist_releases(request, artist_id):
     artist = get_object_or_404(Artist, id=artist_id)
     job_key, queued = queue_service.enqueue_job("artist_releases", artist.id)
@@ -76,6 +82,7 @@ def update_artist_releases(request, artist_id):
     )
 
 
+@require_GET
 def get_artist_autocomplete(request):
     artist_start = unquote(request.GET.get("q", ""))
     list_length = int(unquote(request.GET.get("l", "5")))

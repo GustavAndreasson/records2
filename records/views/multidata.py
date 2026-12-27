@@ -1,10 +1,12 @@
 from django.http import HttpResponse
+from django.views.decorators.http import require_GET
 
 from urllib.parse import unquote
 from records.services.discogs_data import (get_releases, get_masters, get_artists, get_labels)
 import json
 
 
+@require_GET
 def get_multiple_data(request):
     artist_list_str = unquote(request.GET.get("artists", ""))
     artist_list = artist_list_str.split(",") if len(artist_list_str) > 0 else []

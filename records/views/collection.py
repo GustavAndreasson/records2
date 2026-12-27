@@ -1,5 +1,6 @@
 from django.shortcuts import get_object_or_404
 from django.http import HttpResponse, HttpResponseNotFound
+from django.views.decorators.http import require_POST
 from django.core.paginator import Paginator
 import json
 
@@ -9,7 +10,9 @@ import records.services.collection as collection_service
 from records.services import queue as queue_service
 
 
+@require_POST
 def get_collection(request, username):
+    payload = json.loads(request.body)
     user, created = DiscogsUser.objects.get_or_create(username=username)
     if created:
         if not discogs.is_collection_available(username):
@@ -25,7 +28,7 @@ def get_collection(request, username):
                         "jobKey": job_key,
                         "pagination": {
                             "page": 1,
-                            "pagesize": int(request.GET.get("pagesize", 100)),
+                            "pagesize": int(payload.get("pagesize", 100)),
                             "pagecount": 0,
                             "nextpage": None,
                             "previouspage": None,
@@ -35,8 +38,8 @@ def get_collection(request, username):
                 content_type="application/json",
                 status=202,
             )
-    pagesize = int(request.GET.get("pagesize", 100))
-    page = int(request.GET.get("page", 1))
+    pagesize = int(payload.get("pagesize", 100))
+    page = int(payload.get("page", 1))
     urs = UserRecords.objects.filter(user=user)
     records_paginator = Paginator(urs, pagesize)
     records_page = records_paginator.get_page(page)
@@ -60,6 +63,7 @@ def get_collection(request, username):
     )
 
 
+@require_POST
 def update_collection(request, username):
     user = get_object_or_404(DiscogsUser, username=username)
     job_key, queued = queue_service.enqueue_job("collection", user.username)
