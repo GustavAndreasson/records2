@@ -21,7 +21,7 @@ const UsernameInput = () => {
         value={user}
         onChange={e => setUser(e.target.value)}
       />
-      <button type="submit" disabled={!user.length}>
+      <button type="submit" disabled={!user.length || user === discogsUsername}>
         {t("common.ok")}
       </button>
     </form>
