@@ -52,12 +52,16 @@ services:
       - web
 
   worker:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile.prod
     command: python manage.py runupdateworker
+    restart: unless-stopped
     env_file:
       - .env
     volumes:
-      - .:/app
+      - ./media:/app/media
+      - ./logs:/app/logs
     depends_on:
       - db
       - redis
