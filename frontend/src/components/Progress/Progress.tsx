@@ -14,7 +14,9 @@ const Progress = () => {
   const storeProgress = useAppStore(state => state.progress)
   const storeStatus = useAppStore(state => state.status)
 
-  const { isFetching: isCollectionFetching, isError: isCollectionError } = useCollectionQuery(discogsUsername)
+  const { isFetching: isCollectionFetching, isError: isCollectionError } = useCollectionQuery(
+    !viewArtistCollection ? discogsUsername : ""
+  )
   const { isFetching: isArtistFetching, isError: isArtistError } = useArtistCollectionQuery(
     viewArtistCollection && activeArtist ? activeArtist.id : null
   )

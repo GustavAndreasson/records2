@@ -11,6 +11,8 @@
   },
   "header": {
     "title": "Skivorna",
+    "title-collection": "skivsamling",
+    "title-artist": "Skivor av ",
     "collectionstats": {
       "counter": "Antal skivor: ",
       "sum": "Pris summa: ",
@@ -66,6 +68,7 @@
     "Vinyl7": "7\"",
     "Vinyl5": "5\"",
     "VHS": "VHS",
-    "Flexi-disc7": "Flexi-disc"
+    "Flexi-disc7": "Flexi-disc",
+    "File": "Fil"
   }
 }

@@ -8,7 +8,7 @@ const ArtistViewButton = () => {
   const viewArtistCollection = useAppStore(state => state.viewArtistCollection)
   const toggleViewArtistCollection = useAppStore(state => state.toggleViewArtistCollection)
 
-  const { isFetching: isCollectionFetching } = useCollectionQuery(discogsUsername)
+  const { isFetching: isCollectionFetching } = useCollectionQuery(!viewArtistCollection ? discogsUsername : "")
   const { isFetching: isArtistFetching } = useArtistCollectionQuery(viewArtistCollection && artist?.id || null)
   const collectionLoading = viewArtistCollection ? isArtistFetching : isCollectionFetching
 

@@ -7,12 +7,14 @@ from django.db import close_old_connections
 from django_redis import get_redis_connection
 
 from records import progress
-from records.models import Artist, DiscogsUser
+from records.models import Artist, DiscogsUser, Record
 from records.services import artist as artist_service
 from records.services import collection as collection_service
+from records.services import record as record_service
 from records.services.queue import (
     PENDING_KEY,
-    QUEUE_KEY,
+    HIGH_QUEUE_KEY,
+    LOW_QUEUE_KEY,
     make_job_key,
     set_job_status,
 )
@@ -29,7 +31,7 @@ class Command(BaseCommand):
         while True:
             try:
                 conn = get_redis_connection("default")
-                item = conn.blpop(QUEUE_KEY, timeout=2)
+                item = conn.blpop([HIGH_QUEUE_KEY, LOW_QUEUE_KEY], timeout=2)
             except redis.exceptions.TimeoutError:
                 continue
             except redis.exceptions.ConnectionError:
@@ -52,12 +54,19 @@ class Command(BaseCommand):
 
             try:
                 if job_type == "collection":
+                    self.stdout.write("Running collection update for " + target)
                     user = DiscogsUser.objects.get(username=target)
                     ok = collection_service.update_collection(user)
                     set_job_status(job_key, "done" if ok else "error")
                 elif job_type == "artist_releases":
+                    self.stdout.write("Running collect artist releases for " + target)
                     artist = Artist.objects.get(id=int(target))
                     ok = artist_service.collect_artist_releases(artist)
+                    set_job_status(job_key, "done" if ok else "error")
+                elif job_type == "record_update":
+                    self.stdout.write("Running record update for " + target)
+                    record = Record.objects.get(id=int(target))
+                    ok = record_service.update_record(record)
                     set_job_status(job_key, "done" if ok else "error")
                 else:
                     logger.warning("Unknown sync job type: %s", job_type)

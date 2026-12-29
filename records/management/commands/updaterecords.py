@@ -11,6 +11,9 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         records = Record.objects.filter(updated__isnull=True)[: options["limit"]]
+        queued_count = 0
         for record in records:
-            self.stdout.write("Updating record " + record.name)
-            update_record(record)
+            _, queued = queueService.enqueue_job("record_update", record.id, True)
+            if queued:
+                queued_count += 1
+        self.stdout.write(f"Enqueued {queued_count} records for update.")

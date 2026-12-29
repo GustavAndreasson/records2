@@ -19,7 +19,7 @@ const useFilteredOrderedCollection = () => {
     }))
   )
 
-  const { data: collection } = useCollectionQuery(discogsUsername)
+  const { data: collection } = useCollectionQuery(!viewArtistCollection ? discogsUsername : "")
   const { data: artistCollection } = useArtistCollectionQuery(
     viewArtistCollection && activeArtist ? activeArtist.id : null
   )

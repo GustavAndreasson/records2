@@ -35,7 +35,7 @@ sh dev/deploy.sh
 Recommended crontab:
 
 ```sh
-*/3 * * * * cd /home/gustav/records2/ && docker compose -f docker-compose.prod.yml exec -T web python manage.py updaterecords 30 >> /home/gustav/records2/logs/updateRecords.log 2>>/home/gustav/records2/logs/updateRecords-error.log
+0 4 * * * cd /home/gustav/records2/ && docker compose -f docker-compose.prod.yml exec -T web python manage.py updaterecords 500 >> /home/gustav/records2/logs/updateRecords.log 2>>/home/gustav/records2/logs/updateRecords-error.log
 0 2 * * * cd /home/gustav/records2/ && docker compose -f docker-compose.prod.yml exec -T web python manage.py updatecollections >> /home/gustav/records2/logs/updateCollections.log 2>>/home/gustav/records2/logs/updateCollections-error.log
 ```
 
@@ -44,7 +44,7 @@ Recommended crontab:
 Create admin user with:
 
 ```sh
-python manage.py createsuperuser
+dev/manage.sh createsuperuser
 ```
 
 Admin interface can be reached at yoururl/admin
@@ -54,7 +54,7 @@ Admin interface can be reached at yoururl/admin
 ```sh
 wget http://discogs-data-dump.s3-us-west-2.amazonaws.com/data/2022/discogs_20220101_artists.xml.gz
 gunzip discogs_20220101_artists.xml.gz
-python manage.py readartistxml discogs_20220101_artists.xml
+dev/manage.sh readartistxml discogs_20220101_artists.xml
 ```
 
 Adjust file name to get most current artists dump.
@@ -62,7 +62,7 @@ Adjust file name to get most current artists dump.
 ## Download covers for created, but not updated records
 
 ```sh
-python manage.py downloadcovers 100
+dev/manage.sh downloadcovers 100
 ```
 
 Number limits number of covers that will be downloaded.

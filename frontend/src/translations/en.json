@@ -11,6 +11,8 @@
   },
   "header": {
     "title": "The records",
+    "title-collection": "record collection",
+    "title-artist": "Records by ",
     "collectionstats": {
       "counter": "Number of records: ",
       "sum": "Price sum: ",
@@ -65,6 +67,7 @@
     "Vinyl7": "7\"",
     "Vinyl5": "5\"",
     "VHS": "VHS",
-    "Flexi-disc7": "Flexi-disc"
+    "Flexi-disc7": "Flexi-disc",
+    "File": "File"
   }
 }

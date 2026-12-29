@@ -18,10 +18,15 @@ const Header = () => {
   const activeArtist = useAppStore(state => state.activeArtist)
   const viewArtistCollection = useAppStore(state => state.viewArtistCollection)
   const showControls = Boolean(discogsUsername || (activeArtist && viewArtistCollection))
+  const title = viewArtistCollection
+    ? t("header.title-artist") + activeArtist?.name
+    : discogsUsername
+      ? discogsUsername + "s " + t("header.title-collection")
+      : t("header.title")
 
   return (
     <header>
-      <h1>{t("header.title")}</h1>
+      <h1>{title}</h1>
       {showControls && (
         <>
           <Search showSearch={showSearch} toggleShowSearch={toggleShowSearch} />

@@ -1,6 +1,6 @@
 from django.core.management.base import BaseCommand
 from records.models import DiscogsUser
-from records.services.collection import update_collection
+from records.services import queue as queueService
 
 
 class Command(BaseCommand):
@@ -8,6 +8,9 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         users = DiscogsUser.objects.all()
+        queued_count = 0
         for user in users:
-            self.stdout.write("Updating collection for user " + user.username)
-            update_collection(user)
+            _, queued = queueService.enqueue_job("collection", user.username, True)
+            if queued:
+                queued_count += 1
+        self.stdout.write(f"Enqueued {queued_count} collections for update.")

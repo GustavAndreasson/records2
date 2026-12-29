@@ -71,12 +71,17 @@ export const fetchCollection = async (
 export const useCollectionQuery = (username: string, options = {}) => {
   const queryClient = useQueryClient()
   const updateProgress = useAppStore(state => state.updateProgress)
+  const isSyncingThisCollection = useAppStore(
+    state =>
+      state.activeSyncJob?.type === "collection" &&
+      state.activeSyncJob?.target === username
+  )
   return useQuery({
     queryKey: ["collection", username],
     queryFn: () => fetchCollection(username, queryClient, percentage => {
       updateProgress({ load: percentage })
     }),
-    enabled: Boolean(username),
+    enabled: Boolean(username) && !isSyncingThisCollection,
     ...options,
   })
 }

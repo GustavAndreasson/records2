@@ -14,7 +14,7 @@ const UpdateButton = () => {
   const activeRecordId = useAppStore(state => state.activeRecord)
   const viewArtistCollection = useAppStore(state => state.viewArtistCollection)
 
-  const { isFetching: isCollectionFetching } = useCollectionQuery(discogsUsername)
+  const { isFetching: isCollectionFetching } = useCollectionQuery(!viewArtistCollection ? discogsUsername : "")
   const { isFetching: isArtistFetching } = useArtistCollectionQuery(
     viewArtistCollection && activeArtist ? activeArtist.id : null
   )

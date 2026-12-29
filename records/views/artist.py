@@ -7,6 +7,7 @@ import json
 
 from ..models import Artist, RecordArtists
 import records.services.artist as artist_service
+from records.services import queue as queue_service
 from .. import progress
 
 
@@ -29,24 +30,29 @@ def load_artist_releases(request, artist_id):
     artist = get_object_or_404(Artist, id=artist_id)
     if artist.collection_updated is None:
         job_key, _ = queue_service.enqueue_job("artist_releases", artist.id)
-        return HttpResponse(
-            json.dumps(
-                {
-                    "data": {},
-                    "syncStatus": queue_service.get_job_status(job_key) or "queued",
-                    "jobKey": job_key,
-                    "pagination": {
-                        "page": 1,
-                        "pagesize": int(payload.get("pagesize", 100)),
-                        "pagecount": 0,
-                        "nextpage": None,
-                        "previouspage": None,
-                    },
-                }
-            ),
-            content_type="application/json",
-            status=202,
-        )
+        status = queue_service.get_job_status(job_key)
+        if status not in ("done", "error"):
+            if status not in ("queued", "running"):
+                job_key, _ = queueService.enqueue_job("artist_releases", artist.id)
+                status = "queued"
+            return HttpResponse(
+                json.dumps(
+                    {
+                        "data": {},
+                        "syncStatus": status,
+                        "jobKey": job_key,
+                        "pagination": {
+                            "page": 1,
+                            "pagesize": int(payload.get("pagesize", 100)),
+                            "pagecount": 0,
+                            "nextpage": None,
+                            "previouspage": None,
+                        },
+                    }
+                ),
+                content_type="application/json",
+                status=202,
+            )
     pagesize = int(payload.get("pagesize", 100))
     page = int(payload.get("page", 1))
     ras = RecordArtists.objects.filter(artist=artist).order_by("record__id")

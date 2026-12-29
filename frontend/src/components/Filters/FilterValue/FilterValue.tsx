@@ -16,7 +16,7 @@ const FilterValue = ({ attribute, compare, value, handleValueChange }: FilterVal
   const activeArtist = useAppStore(state => state.activeArtist)
   const viewArtistCollection = useAppStore(state => state.viewArtistCollection)
 
-  const { data: collectionData } = useCollectionQuery(discogsUsername)
+  const { data: collectionData } = useCollectionQuery(!viewArtistCollection ? discogsUsername : "")
   const { data: artistCollectionData } = useArtistCollectionQuery(
     viewArtistCollection && activeArtist ? activeArtist.id : null
   )

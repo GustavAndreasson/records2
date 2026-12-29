@@ -91,12 +91,17 @@ export const useArtistQuery = (artistId: number| null, options = {}) => {
 export const useArtistCollectionQuery = (artistId: number | null, options = {}) => {
   const queryClient = useQueryClient()
   const updateProgress = useAppStore(state => state.updateProgress)
+  const isSyncingThisArtist = useAppStore(
+    state =>
+      state.activeSyncJob?.type === "artist_releases" &&
+      state.activeSyncJob?.target === String(artistId)
+  )
   return useQuery({
     queryKey: ["artistCollection", artistId],
     queryFn: () => fetchArtistReleases(artistId, queryClient, percentage => {
       updateProgress({ load: percentage })
     }),
-    enabled: Boolean(artistId),
+    enabled: Boolean(artistId) && !isSyncingThisArtist,
     ...options,
   })
 }
